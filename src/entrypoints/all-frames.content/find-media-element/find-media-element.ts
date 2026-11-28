@@ -7,11 +7,16 @@ const hasUrl = (media: MediaElement, url: string): boolean =>
 	media.currentSrc === url || media.src === url;
 
 export const findMediaElement = (
-	root: DocumentOrShadowRoot,
+	root: Document | ShadowRoot,
 	point: Point,
 	srcUrl: string,
 ): Optional<MediaElement> => {
 	for (const el of root.elementsFromPoint(point.x, point.y)) {
+		// Called on a shadow root, elementsFromPoint also returns the elements
+		// outside it, including its own host, which would lead back into the same
+		// root forever. So only the elements of the given root are checked here.
+		if (el.getRootNode() !== root) continue;
+
 		if (isMediaElement(el) && hasUrl(el, srcUrl)) return el;
 
 		const shadowRoot =
