@@ -5,14 +5,21 @@ import { findMediaElement } from "./find-media-element";
 const OTHER_URL = "https://example.com/other.png";
 const POINT = { x: 10, y: 20 };
 
+// The elements under the point are on the page, so each one is added to the
+// document. A shadow root or another element may take it over.
+const createElement = <T extends keyof HTMLElementTagNameMap>(
+	tagName: T,
+): HTMLElementTagNameMap[T] =>
+	document.body.appendChild(document.createElement(tagName));
+
 const createImage = (src: string): HTMLImageElement => {
-	const image = document.createElement("img");
+	const image = createElement("img");
 	image.src = src;
 	return image;
 };
 
 const createVideo = (src: string): HTMLVideoElement => {
-	const video = document.createElement("video");
+	const video = createElement("video");
 	video.src = src;
 	return video;
 };
@@ -20,12 +27,17 @@ const createVideo = (src: string): HTMLVideoElement => {
 // jsdom has no layout, so the elements under the point are stubbed.
 const elementsFromPoint = vi.fn<(x: number, y: number) => Element[]>(() => []);
 
-// A host with a shadow root that holds the elements under the point.
-const createHost = (mode: ShadowRootMode, ...elements: Element[]) => {
-	const host = document.createElement("div");
+// A host with a shadow root that holds the elements under the point. Like the
+// browser, the root also lists the given elements around it, after its own.
+const createHost = (
+	mode: ShadowRootMode,
+	elements: Element[],
+	around: Element[] = [],
+) => {
+	const host = createElement("div");
 	const root = host.attachShadow({ mode });
 	root.append(...elements);
-	root.elementsFromPoint = vi.fn(() => elements);
+	root.elementsFromPoint = vi.fn(() => [...elements, host, ...around]);
 
 	return { host, root };
 };
@@ -36,6 +48,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.restoreAllMocks();
+	document.body.replaceChildren();
 });
 
 describe("findMediaElement", () => {
@@ -47,7 +60,7 @@ describe("findMediaElement", () => {
 
 	it("looks only in the given root", () => {
 		const image = createImage(PHOTO_URL);
-		const { root } = createHost("open", image);
+		const { root } = createHost("open", [image]);
 
 		expect(findMediaElement(root, POINT, PHOTO_URL)).toBe(image);
 		expect(elementsFromPoint).not.toHaveBeenCalled();
@@ -72,10 +85,7 @@ describe("findMediaElement", () => {
 	it("finds the media under an overlay", () => {
 		const image = createImage(PHOTO_URL);
 
-		elementsFromPoint.mockReturnValueOnce([
-			document.createElement("div"),
-			image,
-		]);
+		elementsFromPoint.mockReturnValueOnce([createElement("div"), image]);
 
 		expect(findMediaElement(document, POINT, PHOTO_URL)).toBe(image);
 	});
@@ -91,7 +101,7 @@ describe("findMediaElement", () => {
 	});
 
 	it("finds the video by the source it plays", () => {
-		const video = document.createElement("video");
+		const video = createElement("video");
 
 		// Picked from the <source> children, and jsdom doesn't pick.
 		Object.defineProperty(video, "currentSrc", { value: CLIP_URL });
@@ -116,7 +126,7 @@ describe("findMediaElement", () => {
 	// the bottom-left of a selection, or a corner of the viewport.
 	it("finds nothing when no media under the point has the url", () => {
 		elementsFromPoint.mockReturnValueOnce([
-			document.createElement("a"),
+			createElement("a"),
 			createImage(OTHER_URL),
 		]);
 
@@ -126,7 +136,7 @@ describe("findMediaElement", () => {
 	describe("in a shadow root", () => {
 		it("finds the image in an open root, under the same point", () => {
 			const image = createImage(PHOTO_URL);
-			const { host, root } = createHost("open", image);
+			const { host, root } = createHost("open", [image]);
 
 			elementsFromPoint.mockReturnValueOnce([host]);
 
@@ -139,7 +149,7 @@ describe("findMediaElement", () => {
 
 		it("finds the image in a closed root through the extension API", () => {
 			const image = createImage(PHOTO_URL);
-			const { host, root } = createHost("closed", image);
+			const { host, root } = createHost("closed", [image]);
 
 			// jsdom keeps a closed root to itself, like the browser does for a page.
 			vi.spyOn(browser.dom, "openOrClosedShadowRoot").mockImplementation(
@@ -152,8 +162,8 @@ describe("findMediaElement", () => {
 
 		it("finds the image in a root inside a root", () => {
 			const image = createImage(PHOTO_URL);
-			const inner = createHost("open", image);
-			const outer = createHost("open", inner.host);
+			const inner = createHost("open", [image]);
+			const outer = createHost("open", [inner.host]);
 
 			elementsFromPoint.mockReturnValueOnce([outer.host]);
 
@@ -162,11 +172,39 @@ describe("findMediaElement", () => {
 
 		it("goes on with the elements under a host without the media", () => {
 			const image = createImage(PHOTO_URL);
-			const { host } = createHost("open", createImage(OTHER_URL));
+			const { host } = createHost("open", [createImage(OTHER_URL)]);
 
 			elementsFromPoint.mockReturnValueOnce([host, image]);
 
 			expect(findMediaElement(document, POINT, PHOTO_URL)).toBe(image);
+		});
+
+		// E.g. Google Images, while the side panel shows the preview.
+		it("doesn't go back into the root through its host", () => {
+			const image = createImage(PHOTO_URL);
+			const { host, root } = createHost(
+				"open",
+				[createImage(OTHER_URL)],
+				[image],
+			);
+
+			elementsFromPoint.mockReturnValueOnce([host, image]);
+
+			expect(findMediaElement(document, POINT, PHOTO_URL)).toBe(image);
+			expect(root.elementsFromPoint).toHaveBeenCalledOnce();
+		});
+
+		it("doesn't go back into an outer root from a root inside it", () => {
+			const image = createImage(PHOTO_URL);
+			const inner = createHost("open", [createImage(OTHER_URL)]);
+			const outer = createHost("open", [inner.host]);
+
+			// The inner root lists the outer host around it too.
+			inner.root.elementsFromPoint = vi.fn(() => [inner.host, outer.host]);
+			elementsFromPoint.mockReturnValueOnce([outer.host, image]);
+
+			expect(findMediaElement(document, POINT, PHOTO_URL)).toBe(image);
+			expect(outer.root.elementsFromPoint).toHaveBeenCalledOnce();
 		});
 	});
 });
