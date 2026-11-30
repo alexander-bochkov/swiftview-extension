@@ -52,7 +52,7 @@ describe("Overlay", () => {
 
 	const renderOverlay = () =>
 		render(
-			<Overlay onClose={onClose} ref={createRef()}>
+			<Overlay backgroundUrl={null} onClose={onClose} ref={createRef()}>
 				{({ onRequestClose }) => (
 					<>
 						<button type="button">content</button>
@@ -81,7 +81,12 @@ describe("Overlay", () => {
 
 		it("merges the custom class name with the overlay class", () => {
 			render(
-				<Overlay className="custom" onClose={onClose} ref={createRef()} />,
+				<Overlay
+					backgroundUrl={null}
+					className="custom"
+					onClose={onClose}
+					ref={createRef()}
+				/>,
 			);
 
 			expect(getDialog().className).toBe("overlay-class custom");
@@ -89,7 +94,7 @@ describe("Overlay", () => {
 
 		it("forwards the ref to the dialog", () => {
 			const ref = createRef<HTMLDialogElement>();
-			render(<Overlay onClose={onClose} ref={ref} />);
+			render(<Overlay backgroundUrl={null} onClose={onClose} ref={ref} />);
 
 			expect(ref.current).toBe(getDialog());
 		});
@@ -106,7 +111,7 @@ describe("Overlay", () => {
 			// Strict Mode runs the effect twice.
 			render(
 				<StrictMode>
-					<Overlay onClose={onClose} ref={createRef()} />
+					<Overlay backgroundUrl={null} onClose={onClose} ref={createRef()} />
 				</StrictMode>,
 			);
 

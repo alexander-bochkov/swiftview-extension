@@ -3,6 +3,7 @@ import type { MediaElement, Optional } from "@/shared/types";
 import { collectMediaCandidates } from "./collect-media-candidates";
 import { ContextMenuTracker } from "./context-menu-tracker";
 import { findMediaElement } from "./find-media-element";
+import { getBackgroundUrl } from "./get-background-url";
 
 export default defineContentScript({
 	allFrames: true,
@@ -13,11 +14,16 @@ export default defineContentScript({
 		// The media of the last menu
 		let media: Optional<MediaElement>;
 
-		onMessage("FIND_MEDIA_CANDIDATES", ({ data: srcUrl }) => {
+		onMessage("PREPARE_VIEWER_DATA", ({ data: srcUrl }) => {
 			const { point } = contextMenuTracker;
 			media = point ? findMediaElement(document, point, srcUrl) : undefined;
 
-			return media ? collectMediaCandidates(media, srcUrl) : null;
+			if (!media) return null;
+
+			return {
+				backgroundUrl: getBackgroundUrl(media, srcUrl),
+				candidates: collectMediaCandidates(media, srcUrl),
+			};
 		});
 
 		onMessage("PAUSE_MEDIA", () => {

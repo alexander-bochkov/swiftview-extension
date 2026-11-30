@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PHOTO } from "@/shared/test-utils";
+import { PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import type { ViewerData } from "@/shared/types";
 import { openViewer } from "./open-viewer";
 
 const mocks = vi.hoisted(() => ({
@@ -10,36 +11,39 @@ vi.mock("@/shared/messaging", () => ({ sendMessage: mocks.sendMessage }));
 
 const TAB_ID = 7;
 
-const CANDIDATES = [PHOTO];
+const VIEWER_DATA: ViewerData = {
+	backgroundUrl: PHOTO_URL,
+	candidates: [PHOTO],
+};
 
 beforeEach(() => {
 	mocks.sendMessage.mockResolvedValue(true);
 });
 
 describe("openViewer", () => {
-	it("sends the candidates to the top frame", async () => {
-		await openViewer(TAB_ID, CANDIDATES);
+	it("sends the viewer data to the top frame", async () => {
+		await openViewer(TAB_ID, VIEWER_DATA);
 
 		expect(mocks.sendMessage).toHaveBeenCalledExactlyOnceWith(
 			"OPEN_VIEWER",
-			CANDIDATES,
+			VIEWER_DATA,
 			{ frameId: 0, tabId: TAB_ID },
 		);
 	});
 
 	it("tells that the viewer opened", async () => {
-		expect(await openViewer(TAB_ID, CANDIDATES)).toBe("opened");
+		expect(await openViewer(TAB_ID, VIEWER_DATA)).toBe("opened");
 	});
 
 	it("tells that the viewer is already open", async () => {
 		mocks.sendMessage.mockResolvedValueOnce(false);
 
-		expect(await openViewer(TAB_ID, CANDIDATES)).toBe("already-open");
+		expect(await openViewer(TAB_ID, VIEWER_DATA)).toBe("already-open");
 	});
 
 	it("tells that there's no script in the top frame", async () => {
 		mocks.sendMessage.mockRejectedValueOnce(new Error("No receiving end"));
 
-		expect(await openViewer(TAB_ID, CANDIDATES)).toBe("unreachable");
+		expect(await openViewer(TAB_ID, VIEWER_DATA)).toBe("unreachable");
 	});
 });

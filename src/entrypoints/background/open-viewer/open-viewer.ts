@@ -1,5 +1,5 @@
 import { sendMessage } from "@/shared/messaging";
-import type { MediaCandidate } from "@/shared/types";
+import type { ViewerData } from "@/shared/types";
 
 // "already-open" when the viewer is open, "unreachable" without a content
 // script in the top frame.
@@ -7,12 +7,12 @@ export type OpenResult = "already-open" | "opened" | "unreachable";
 
 export const openViewer = async (
 	tabId: number,
-	candidates: MediaCandidate[],
+	viewerData: ViewerData,
 ): Promise<OpenResult> => {
 	try {
 		// The viewer runs only in the top frame, which gives it the whole page,
 		// even for media inside iframes.
-		const opened = await sendMessage("OPEN_VIEWER", candidates, {
+		const opened = await sendMessage("OPEN_VIEWER", viewerData, {
 			frameId: 0,
 			tabId,
 		});

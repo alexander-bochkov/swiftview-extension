@@ -1,6 +1,5 @@
-import type { MediaCandidate } from "@/shared/types";
+import type { ViewerData } from "@/shared/types";
 
-export type ViewerProps = {
-	candidates: MediaCandidate[];
+export type ViewerProps = ViewerData & {
 	onClose: () => void;
 };

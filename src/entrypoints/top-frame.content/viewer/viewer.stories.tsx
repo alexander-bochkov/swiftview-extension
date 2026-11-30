@@ -17,6 +17,7 @@ const VIDEO_URL =
 
 export default {
 	args: {
+		backgroundUrl: null,
 		onClose: fn(),
 	},
 	component: Viewer,
@@ -25,6 +26,7 @@ export default {
 
 export const Image: Story = {
 	args: {
+		backgroundUrl: IMAGE_URL,
 		candidates: [{ type: MEDIA_TYPE.IMAGE, url: IMAGE_URL }],
 	},
 };
@@ -38,6 +40,7 @@ export const Video: Story = {
 // The first candidate fails, the second one is shown.
 export const Fallback: Story = {
 	args: {
+		backgroundUrl: IMAGE_URL,
 		candidates: [
 			{ type: MEDIA_TYPE.IMAGE, url: MISSING_URL },
 			{ type: MEDIA_TYPE.IMAGE, url: IMAGE_URL },

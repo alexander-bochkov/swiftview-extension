@@ -53,7 +53,9 @@ describe("Viewer", () => {
 	) => {
 		mocks.useMediaProbe.mockReturnValue(probe);
 
-		return render(<Viewer candidates={candidates} onClose={onClose} />);
+		return render(
+			<Viewer backgroundUrl={null} candidates={candidates} onClose={onClose} />,
+		);
 	};
 
 	const getImageViewerProps = (): ImageViewerProps => {

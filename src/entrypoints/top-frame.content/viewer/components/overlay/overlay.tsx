@@ -9,6 +9,7 @@ type OverlayChildrenProps = {
 };
 
 type OverlayProps = {
+	backgroundUrl: Nullable<string>;
 	children?: (props: OverlayChildrenProps) => ReactNode;
 	className?: string;
 	onClose: () => void;
@@ -16,6 +17,7 @@ type OverlayProps = {
 };
 
 export const Overlay = ({
+	backgroundUrl,
 	children,
 	className,
 	onClose,
@@ -45,6 +47,8 @@ export const Overlay = ({
 			if (dialog.isConnected) onClose();
 		});
 	};
+
+	console.log("backgroundUrl", backgroundUrl);
 
 	return (
 		<dialog

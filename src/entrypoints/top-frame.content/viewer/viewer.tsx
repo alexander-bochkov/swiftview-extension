@@ -6,12 +6,17 @@ import { useMediaProbe } from "./use-media-probe";
 import { VideoViewer } from "./video-viewer";
 import styles from "./viewer.module.css";
 
-export const Viewer = ({ candidates, onClose }: ViewerProps) => {
+export const Viewer = ({ backgroundUrl, candidates, onClose }: ViewerProps) => {
 	const overlayRef = useRef<HTMLDialogElement>(null);
 	const probe = useMediaProbe(candidates);
 
 	return (
-		<Overlay className={styles.viewer} onClose={onClose} ref={overlayRef}>
+		<Overlay
+			backgroundUrl={backgroundUrl}
+			className={styles.viewer}
+			onClose={onClose}
+			ref={overlayRef}
+		>
 			{({ onRequestClose }) => {
 				if (probe.status === "loaded") {
 					return probe.element instanceof HTMLImageElement ? (

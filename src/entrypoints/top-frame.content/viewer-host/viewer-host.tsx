@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
-import type { MediaCandidate } from "@/shared/types";
+import type { ViewerData } from "@/shared/types";
 import type { ViewerProps } from "../types";
 import { cachePromise } from "./cache-promise";
 import { exitElementFullscreen } from "./exit-element-fullscreen";
@@ -42,8 +42,8 @@ export class ViewerHost {
 		}),
 	);
 
-	private candidates: MediaCandidate[] = [];
 	private state: State = CLOSED;
+	private viewerData: ViewerData = { backgroundUrl: null, candidates: [] };
 
 	constructor(ctx: ContentScriptContext, Viewer: ComponentType<ViewerProps>) {
 		this.ctx = ctx;
@@ -56,7 +56,7 @@ export class ViewerHost {
 		return this.state.status !== "closed";
 	}
 
-	async open(candidates: MediaCandidate[]): Promise<void> {
+	async open(viewerData: ViewerData): Promise<void> {
 		this.close();
 
 		// Each open has its own objects, so it can tell when it's been replaced.
@@ -70,7 +70,7 @@ export class ViewerHost {
 			// WXT won't remove a UI mounted after that.
 			if (this.state !== state || this.ctx.isInvalid) return;
 
-			this.candidates = candidates;
+			this.viewerData = viewerData;
 			// Set before mounting: if the mount throws halfway, close() can still
 			// remove the UI and undo what was set up.
 			state = { status: "open", ui };
@@ -105,7 +105,7 @@ export class ViewerHost {
 		});
 
 		root.render(
-			<this.Viewer candidates={this.candidates} onClose={() => this.close()} />,
+			<this.Viewer {...this.viewerData} onClose={() => this.close()} />,
 		);
 
 		return root;
