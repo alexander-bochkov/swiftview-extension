@@ -15,7 +15,7 @@ import { ContentScriptContext } from "wxt/utils/content-script-context";
 import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-utils";
 import type { ViewerData } from "@/shared/types";
 import type { ViewerProps } from "../types";
-import { ScrollbarHider } from "./scrollbar-hider";
+import { ViewerFont } from "./viewer-font";
 import { ViewerHost } from "./viewer-host";
 
 const mocks = vi.hoisted(() => ({
@@ -693,7 +693,7 @@ describe("ViewerHost", () => {
 
 		it("logs and closes when setting up the host throws", async () => {
 			const error = new Error("setup failed");
-			vi.spyOn(ScrollbarHider.prototype, "hide").mockImplementationOnce(() => {
+			vi.spyOn(ViewerFont.prototype, "add").mockImplementationOnce(() => {
 				throw error;
 			});
 
@@ -723,7 +723,7 @@ describe("ViewerHost", () => {
 		});
 
 		it("can open again after a failure", async () => {
-			vi.spyOn(ScrollbarHider.prototype, "hide").mockImplementationOnce(() => {
+			vi.spyOn(ViewerFont.prototype, "add").mockImplementationOnce(() => {
 				throw new Error("setup failed");
 			});
 
