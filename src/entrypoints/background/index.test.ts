@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MEDIA_TYPE } from "@/shared/constants";
 import { CLIP, CLIP_URL, PHOTO, PHOTO_URL } from "@/shared/test-utils";
-import type { MediaCandidate } from "@/shared/types";
+import type { ViewerData } from "@/shared/types";
 import background from "./index";
 import type { OpenResult } from "./open-viewer";
 
@@ -11,27 +11,27 @@ type ClickedListener = (
 ) => Promise<void>;
 
 const mocks = vi.hoisted(() => ({
-	findMediaCandidates: vi.fn<() => Promise<MediaCandidate[]>>(() =>
-		Promise.resolve([]),
-	),
 	offerReload: vi.fn(() => Promise.resolve()),
 	openExtensionSettings: vi.fn(() => Promise.resolve()),
 	openViewer: vi.fn<() => Promise<OpenResult>>(() => Promise.resolve("opened")),
 	pauseMedia: vi.fn(() => Promise.resolve()),
+	prepareViewerData: vi.fn<() => Promise<ViewerData>>(() =>
+		Promise.resolve({ backgroundUrl: null, candidates: [] }),
+	),
 	shouldAskForFileAccess: vi.fn(() => Promise.resolve(false)),
 	syncMenuWithActiveTab: vi.fn(() => Promise.resolve()),
 }));
 
 // Only the modules that reach outside the script are mocked.
-vi.mock("./find-media-candidates", () => ({
-	findMediaCandidates: mocks.findMediaCandidates,
-}));
 vi.mock("./offer-reload", () => ({ offerReload: mocks.offerReload }));
 vi.mock("./open-extension-settings", () => ({
 	openExtensionSettings: mocks.openExtensionSettings,
 }));
 vi.mock("./open-viewer", () => ({ openViewer: mocks.openViewer }));
 vi.mock("./pause-media", () => ({ pauseMedia: mocks.pauseMedia }));
+vi.mock("./prepare-viewer-data", () => ({
+	prepareViewerData: mocks.prepareViewerData,
+}));
 vi.mock("./should-ask-for-file-access", () => ({
 	shouldAskForFileAccess: mocks.shouldAskForFileAccess,
 }));
@@ -133,23 +133,23 @@ describe("on install", () => {
 });
 
 describe("on menu item click", () => {
-	it("asks the frame of the menu for the candidates of the image", async () => {
+	it("asks the frame of the menu for the viewer data of the image", async () => {
 		await onClicked({ ...PHOTO_CLICK, frameId: IFRAME_ID }, { id: TAB_ID });
 
-		expect(mocks.findMediaCandidates).toHaveBeenCalledExactlyOnceWith(
+		expect(mocks.prepareViewerData).toHaveBeenCalledExactlyOnceWith(
 			TAB_ID,
 			IFRAME_ID,
 			PHOTO,
 		);
 	});
 
-	it("asks the frame of the menu for the candidates of the video", async () => {
+	it("asks the frame of the menu for the viewer data of the video", async () => {
 		await onClicked(
 			{ ...PHOTO_CLICK, mediaType: MEDIA_TYPE.VIDEO, srcUrl: CLIP_URL },
 			{ id: TAB_ID },
 		);
 
-		expect(mocks.findMediaCandidates).toHaveBeenCalledExactlyOnceWith(
+		expect(mocks.prepareViewerData).toHaveBeenCalledExactlyOnceWith(
 			TAB_ID,
 			0,
 			CLIP,
@@ -159,23 +159,24 @@ describe("on menu item click", () => {
 	it("asks the top frame when the menu reports no frame", async () => {
 		await onClicked({ ...PHOTO_CLICK, frameId: undefined }, { id: TAB_ID });
 
-		expect(mocks.findMediaCandidates).toHaveBeenCalledExactlyOnceWith(
+		expect(mocks.prepareViewerData).toHaveBeenCalledExactlyOnceWith(
 			TAB_ID,
 			0,
 			PHOTO,
 		);
 	});
 
-	it("opens the candidates", async () => {
-		mocks.findMediaCandidates.mockResolvedValueOnce([LARGE, PHOTO]);
+	it("opens the viewer data", async () => {
+		const viewerData = { backgroundUrl: PHOTO_URL, candidates: [LARGE, PHOTO] };
+		mocks.prepareViewerData.mockResolvedValueOnce(viewerData);
 
 		await onClicked(PHOTO_CLICK, { id: TAB_ID });
 
-		expect(mocks.findMediaCandidates).toHaveBeenCalledBefore(mocks.openViewer);
-		expect(mocks.openViewer).toHaveBeenCalledExactlyOnceWith(TAB_ID, [
-			LARGE,
-			PHOTO,
-		]);
+		expect(mocks.prepareViewerData).toHaveBeenCalledBefore(mocks.openViewer);
+		expect(mocks.openViewer).toHaveBeenCalledExactlyOnceWith(
+			TAB_ID,
+			viewerData,
+		);
 		expect(mocks.offerReload).not.toHaveBeenCalled();
 	});
 
@@ -214,14 +215,14 @@ describe("on menu item click", () => {
 			FILE_URL,
 		);
 		expect(mocks.openExtensionSettings).toHaveBeenCalledOnce();
-		expect(mocks.findMediaCandidates).not.toHaveBeenCalled();
+		expect(mocks.prepareViewerData).not.toHaveBeenCalled();
 		expect(mocks.openViewer).not.toHaveBeenCalled();
 	});
 
 	it("ignores a click on another menu item", async () => {
 		await onClicked({ ...PHOTO_CLICK, menuItemId: "other" }, { id: TAB_ID });
 
-		expect(mocks.findMediaCandidates).not.toHaveBeenCalled();
+		expect(mocks.prepareViewerData).not.toHaveBeenCalled();
 		expect(mocks.openExtensionSettings).not.toHaveBeenCalled();
 		expect(mocks.openViewer).not.toHaveBeenCalled();
 	});

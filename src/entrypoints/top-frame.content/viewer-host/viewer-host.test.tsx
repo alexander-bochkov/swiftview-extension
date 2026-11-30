@@ -12,8 +12,8 @@ import {
 	vi,
 } from "vitest";
 import { ContentScriptContext } from "wxt/utils/content-script-context";
-import { CLIP, PHOTO } from "@/shared/test-utils";
-import type { MediaCandidate } from "@/shared/types";
+import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import type { ViewerData } from "@/shared/types";
 import type { ViewerProps } from "../types";
 import { ScrollbarHider } from "./scrollbar-hider";
 import { ViewerHost } from "./viewer-host";
@@ -32,6 +32,12 @@ vi.mock("wxt/utils/content-script-ui/shadow-root", async (importOriginal) => {
 
 	return { ...actual, createShadowRootUi: vi.fn(actual.createShadowRootUi) };
 });
+
+const CLIP_DATA: ViewerData = { backgroundUrl: null, candidates: [CLIP] };
+const PHOTO_DATA: ViewerData = {
+	backgroundUrl: PHOTO_URL,
+	candidates: [PHOTO],
+};
 
 // Reports the unmount through the cleanup of an effect.
 const FakeViewer = (): null => {
@@ -57,8 +63,8 @@ describe("ViewerHost", () => {
 	};
 
 	// React renders inside act, so the render has finished when it returns.
-	const open = async (candidates: MediaCandidate[] = [PHOTO]) => {
-		await act(() => viewerHost.open(candidates));
+	const open = async (viewerData: ViewerData = PHOTO_DATA) => {
+		await act(() => viewerHost.open(viewerData));
 	};
 
 	const close = () => {
@@ -201,10 +207,10 @@ describe("ViewerHost", () => {
 			expect(getHosts()[0]?.shadowRoot).toBeNull();
 		});
 
-		it("renders the viewer with the candidates", async () => {
-			await open([CLIP, PHOTO]);
+		it("renders the viewer with the viewer data", async () => {
+			await open(PHOTO_DATA);
 
-			expect(getViewerProps().candidates).toEqual([CLIP, PHOTO]);
+			expect(getViewerProps()).toMatchObject(PHOTO_DATA);
 		});
 
 		it.each(["click", "contextmenu", "pointerdown", "touchstart"])(
@@ -252,12 +258,12 @@ describe("ViewerHost", () => {
 		});
 
 		it("replaces the previous viewer when opened again", async () => {
-			await open([PHOTO]);
-			await open([CLIP]);
+			await open(PHOTO_DATA);
+			await open(CLIP_DATA);
 
 			expect(getHosts()).toHaveLength(1);
 			expect(mocks.onUnmount).toHaveBeenCalledOnce();
-			expect(getViewerProps().candidates).toEqual([CLIP]);
+			expect(getViewerProps()).toMatchObject(CLIP_DATA);
 			expect(viewerHost.isOpen).toBe(true);
 		});
 
@@ -273,7 +279,7 @@ describe("ViewerHost", () => {
 		});
 
 		it("is open while the viewer is created", async () => {
-			const opening = viewerHost.open([PHOTO]);
+			const opening = viewerHost.open(PHOTO_DATA);
 
 			expect(viewerHost.isOpen).toBe(true);
 
@@ -281,7 +287,7 @@ describe("ViewerHost", () => {
 		});
 
 		it("drops an open that a close replaced", async () => {
-			const opening = viewerHost.open([PHOTO]);
+			const opening = viewerHost.open(PHOTO_DATA);
 			close();
 			await act(() => opening);
 
@@ -292,13 +298,13 @@ describe("ViewerHost", () => {
 		});
 
 		it("shows only the latest of two opens", async () => {
-			const first = viewerHost.open([PHOTO]);
-			const second = viewerHost.open([CLIP]);
+			const first = viewerHost.open(PHOTO_DATA);
+			const second = viewerHost.open(CLIP_DATA);
 			await act(() => Promise.all([first, second]));
 
 			expect(getHosts()).toHaveLength(1);
 			expect(mocks.Viewer).toHaveBeenCalledOnce();
-			expect(getViewerProps().candidates).toEqual([CLIP]);
+			expect(getViewerProps()).toMatchObject(CLIP_DATA);
 		});
 
 		it("adds the font to the document", async () => {
@@ -385,7 +391,7 @@ describe("ViewerHost", () => {
 			);
 			setFullscreen(document.createElement("video"));
 
-			const opening = viewerHost.open([PHOTO]);
+			const opening = viewerHost.open(PHOTO_DATA);
 			// Long enough for the UI, which waits for the styles.
 			await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
@@ -408,8 +414,8 @@ describe("ViewerHost", () => {
 			);
 			setFullscreen(document.createElement("video"));
 
-			const first = viewerHost.open([PHOTO]);
-			await open([CLIP]);
+			const first = viewerHost.open(PHOTO_DATA);
+			await open(CLIP_DATA);
 			fail(new Error("fullscreen failed"));
 			await act(() => first);
 
@@ -514,11 +520,11 @@ describe("ViewerHost", () => {
 		it("opens again after the page removed the host", async () => {
 			await open();
 			await removeFromPage(getHost());
-			await open([CLIP]);
+			await open(CLIP_DATA);
 
 			expect(viewerHost.isOpen).toBe(true);
 			expect(getHosts()).toHaveLength(1);
-			expect(getViewerProps().candidates).toEqual([CLIP]);
+			expect(getViewerProps()).toMatchObject(CLIP_DATA);
 		});
 
 		it("keeps the viewer open when the page changes around the host", async () => {
@@ -606,7 +612,7 @@ describe("ViewerHost", () => {
 
 		describe("while the viewer is created", () => {
 			it("doesn't show it once the context is invalidated", async () => {
-				const opening = viewerHost.open([PHOTO]);
+				const opening = viewerHost.open(PHOTO_DATA);
 				ctx.abort();
 				await act(() => opening);
 
@@ -617,7 +623,7 @@ describe("ViewerHost", () => {
 
 			// Before WXT notices, see ExtensionLossObserver.
 			it("doesn't show it once the extension is gone", async () => {
-				const opening = viewerHost.open([PHOTO]);
+				const opening = viewerHost.open(PHOTO_DATA);
 				Reflect.set(fakeBrowser.runtime, "id", undefined);
 				await act(() => opening);
 
@@ -673,7 +679,7 @@ describe("ViewerHost", () => {
 			Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
 
 			try {
-				viewerHost.open([PHOTO]);
+				viewerHost.open(PHOTO_DATA);
 
 				await vi.waitFor(() => expect(viewerHost.isOpen).toBe(false));
 			} finally {

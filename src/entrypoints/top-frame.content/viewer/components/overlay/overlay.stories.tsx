@@ -21,7 +21,11 @@ export const WithActivationButton: Story = {
 					Open Overlay
 				</button>
 				{isOpen && (
-					<Overlay onClose={() => setIsOpen(false)} ref={ref}>
+					<Overlay
+						backgroundUrl={null}
+						onClose={() => setIsOpen(false)}
+						ref={ref}
+					>
 						{({ onRequestClose }) => (
 							<button onClick={onRequestClose} type="button">
 								Close Overlay

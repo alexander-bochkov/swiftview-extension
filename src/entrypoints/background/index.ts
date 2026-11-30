@@ -1,11 +1,11 @@
 import { MEDIA_TYPE } from "@/shared/constants";
 import { MENU_ITEM_ID } from "./constants";
-import { findMediaCandidates } from "./find-media-candidates";
 import { isMediaType } from "./is-media-type";
 import { offerReload } from "./offer-reload";
 import { openExtensionSettings } from "./open-extension-settings";
 import { openViewer } from "./open-viewer";
 import { pauseMedia } from "./pause-media";
+import { prepareViewerData } from "./prepare-viewer-data";
 import { shouldAskForFileAccess } from "./should-ask-for-file-access";
 import { syncMenuWithActiveTab } from "./sync-menu-with-active-tab";
 
@@ -40,11 +40,11 @@ export default defineBackground({
 					return;
 				}
 
-				const candidates = await findMediaCandidates(tab.id, frameId, {
+				const viewerData = await prepareViewerData(tab.id, frameId, {
 					type: mediaType,
 					url: srcUrl,
 				});
-				const result = await openViewer(tab.id, candidates);
+				const result = await openViewer(tab.id, viewerData);
 
 				if (result === "opened") await pauseMedia(tab.id, frameId);
 				if (result === "unreachable") await offerReload(tab.id);

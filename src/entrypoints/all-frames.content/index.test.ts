@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 	findMediaElement: vi.fn<
 		() => HTMLImageElement | HTMLVideoElement | undefined
 	>(() => undefined),
+	getBackgroundUrl: vi.fn<() => string | null>(() => null),
 	init: vi.fn(),
 	onMessage: vi.fn(),
 	point: null as { x: number; y: number } | null,
@@ -35,6 +36,10 @@ vi.mock("./find-media-element", () => ({
 	findMediaElement: mocks.findMediaElement,
 }));
 
+vi.mock("./get-background-url", () => ({
+	getBackgroundUrl: mocks.getBackgroundUrl,
+}));
+
 const LARGE_URL = "https://example.com/photo-large.png";
 const POINT = { x: 10, y: 20 };
 
@@ -45,7 +50,7 @@ const CANDIDATES = [{ type: MEDIA_TYPE.IMAGE, url: LARGE_URL }, PHOTO];
 const send = (type: string, data?: unknown) =>
 	mocks.onMessage.mock.calls.find(([name]) => name === type)?.[1]({ data });
 
-const findMediaCandidates = () => send("FIND_MEDIA_CANDIDATES", PHOTO_URL);
+const prepareViewerData = () => send("PREPARE_VIEWER_DATA", PHOTO_URL);
 
 const pauseMedia = () => send("PAUSE_MEDIA");
 
@@ -66,10 +71,10 @@ describe("on load", () => {
 		expect(mocks.init).toHaveBeenCalledOnce();
 	});
 
-	it("listens for the messages to find the candidates and pause the media", () => {
+	it("listens for the messages to prepare the viewer data and pause the media", () => {
 		expect(mocks.onMessage).toHaveBeenCalledTimes(2);
 		expect(mocks.onMessage).toHaveBeenCalledWith(
-			"FIND_MEDIA_CANDIDATES",
+			"PREPARE_VIEWER_DATA",
 			expect.any(Function),
 		);
 		expect(mocks.onMessage).toHaveBeenCalledWith(
@@ -83,7 +88,7 @@ describe("on message", () => {
 	it("finds the media of the menu with its point and url", () => {
 		mocks.point = POINT;
 
-		findMediaCandidates();
+		prepareViewerData();
 
 		expect(mocks.findMediaElement).toHaveBeenCalledExactlyOnceWith(
 			document,
@@ -93,7 +98,7 @@ describe("on message", () => {
 	});
 
 	it("looks for no media without a point before a menu opens", () => {
-		findMediaCandidates();
+		prepareViewerData();
 
 		expect(mocks.findMediaElement).not.toHaveBeenCalled();
 	});
@@ -104,7 +109,7 @@ describe("on message", () => {
 		mocks.point = POINT;
 		mocks.findMediaElement.mockReturnValueOnce(image);
 
-		findMediaCandidates();
+		prepareViewerData();
 
 		expect(mocks.collectMediaCandidates).toHaveBeenCalledExactlyOnceWith(
 			image,
@@ -112,16 +117,35 @@ describe("on message", () => {
 		);
 	});
 
-	it("answers with the candidates", () => {
+	it("gets the background of the media of the menu", () => {
+		const image = document.createElement("img");
+
+		mocks.point = POINT;
+		mocks.findMediaElement.mockReturnValueOnce(image);
+
+		prepareViewerData();
+
+		expect(mocks.getBackgroundUrl).toHaveBeenCalledExactlyOnceWith(
+			image,
+			PHOTO_URL,
+		);
+	});
+
+	it("answers with the background and the candidates", () => {
 		mocks.point = POINT;
 		mocks.findMediaElement.mockReturnValueOnce(document.createElement("img"));
+		mocks.getBackgroundUrl.mockReturnValueOnce(PHOTO_URL);
 		mocks.collectMediaCandidates.mockReturnValueOnce(CANDIDATES);
 
-		expect(findMediaCandidates()).toBe(CANDIDATES);
+		expect(prepareViewerData()).toEqual({
+			backgroundUrl: PHOTO_URL,
+			candidates: CANDIDATES,
+		});
 	});
 
 	it("answers null without the media of the menu", () => {
-		expect(findMediaCandidates()).toBeNull();
+		expect(prepareViewerData()).toBeNull();
+		expect(mocks.getBackgroundUrl).not.toHaveBeenCalled();
 		expect(mocks.collectMediaCandidates).not.toHaveBeenCalled();
 	});
 });
@@ -133,7 +157,7 @@ describe("on pause", () => {
 
 		mocks.point = POINT;
 		mocks.findMediaElement.mockReturnValueOnce(video);
-		findMediaCandidates();
+		prepareViewerData();
 
 		return pause;
 	};
@@ -149,7 +173,7 @@ describe("on pause", () => {
 	it("leaves an image of the menu", () => {
 		mocks.point = POINT;
 		mocks.findMediaElement.mockReturnValueOnce(document.createElement("img"));
-		findMediaCandidates();
+		prepareViewerData();
 
 		expect(() => pauseMedia()).not.toThrow();
 	});
@@ -161,7 +185,7 @@ describe("on pause", () => {
 	// The menu opened on another spot of the frame in the meantime.
 	it("leaves the video of an earlier menu", () => {
 		const pause = findVideo();
-		findMediaCandidates();
+		prepareViewerData();
 
 		pauseMedia();
 

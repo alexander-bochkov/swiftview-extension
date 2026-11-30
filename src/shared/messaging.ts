@@ -1,10 +1,10 @@
 import { defineExtensionMessaging } from "@webext-core/messaging";
-import type { MediaCandidate, Nullable } from "./types";
+import type { Nullable, ViewerData } from "./types";
 
 type ProtocolMap = {
-	FIND_MEDIA_CANDIDATES: (srcUrl: string) => Nullable<MediaCandidate[]>;
-	OPEN_VIEWER: (candidates: MediaCandidate[]) => boolean;
+	OPEN_VIEWER: (data: ViewerData) => boolean;
 	PAUSE_MEDIA: () => void;
+	PREPARE_VIEWER_DATA: (srcUrl: string) => Nullable<ViewerData>;
 };
 
 export const { onMessage, sendMessage } =

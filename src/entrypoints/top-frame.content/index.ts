@@ -7,13 +7,13 @@ export default defineContentScript({
 	main(ctx) {
 		const viewerHost = new ViewerHost(ctx, Viewer);
 
-		onMessage("OPEN_VIEWER", ({ data: candidates }) => {
+		onMessage("OPEN_VIEWER", ({ data }) => {
 			if (viewerHost.isOpen) {
 				alert(i18n.t("alert_dialog.already_open"));
 				return false;
 			}
 
-			viewerHost.open(candidates);
+			viewerHost.open(data);
 			return true;
 		});
 	},
