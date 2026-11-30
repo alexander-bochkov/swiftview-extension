@@ -7,7 +7,6 @@ import { cachePromise } from "./cache-promise";
 import { exitElementFullscreen } from "./exit-element-fullscreen";
 import { ExtensionLossObserver } from "./extension-loss-observer";
 import { RemovalObserver } from "./removal-observer";
-import { ScrollbarHider } from "./scrollbar-hider";
 import { ViewerFont } from "./viewer-font";
 import { ViewerIsolator } from "./viewer-isolator";
 
@@ -24,7 +23,6 @@ export class ViewerHost {
 
 	private readonly extensionLossObserver = new ExtensionLossObserver();
 	private readonly removalObserver = new RemovalObserver();
-	private readonly scrollbarHider = new ScrollbarHider();
 	private readonly viewerFont = new ViewerFont();
 	private readonly viewerIsolator = new ViewerIsolator();
 
@@ -94,7 +92,6 @@ export class ViewerHost {
 			this.ctx.abort("Content script context invalidated"),
 		);
 		this.removalObserver.observe(shadowRoot.host, () => this.close());
-		this.scrollbarHider.hide();
 		this.viewerFont.add();
 		this.viewerIsolator.isolate(shadowRoot);
 
@@ -119,7 +116,6 @@ export class ViewerHost {
 
 		this.extensionLossObserver.disconnect();
 		this.removalObserver.disconnect();
-		this.scrollbarHider.restore();
 		this.viewerFont.remove();
 		this.viewerIsolator.release();
 

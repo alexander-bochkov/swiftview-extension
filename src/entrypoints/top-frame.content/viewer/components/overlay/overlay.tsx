@@ -3,6 +3,7 @@ import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
 import styles from "./overlay.module.css";
+import { ScrollbarHider } from "./scrollbar-hider";
 
 type OverlayChildrenProps = {
 	onRequestClose: () => void;
@@ -24,6 +25,15 @@ export const Overlay = ({
 	ref,
 }: OverlayProps) => {
 	const isBackdropPressRef = useRef(false);
+
+	// Hidden while the overlay is mounted, so any unmount restores them, even
+	// one without a close.
+	useEffect(() => {
+		const scrollbarHider = new ScrollbarHider();
+		scrollbarHider.hide();
+
+		return () => scrollbarHider.restore();
+	}, []);
 
 	useEffect(() => {
 		const dialog = ref.current;
