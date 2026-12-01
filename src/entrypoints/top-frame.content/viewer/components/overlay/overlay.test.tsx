@@ -101,6 +101,7 @@ describe("Overlay", () => {
 		});
 	});
 
+	// The details of the close triggers are covered by the tests of their hook.
 	describe("triggers", () => {
 		it("opens and closes the dialog with the hook", () => {
 			renderOverlay();
@@ -126,59 +127,12 @@ describe("Overlay", () => {
 			expect(mocks.requestClose).toHaveBeenCalledOnce();
 		});
 
-		it("does not close on a click inside the content", async () => {
-			renderOverlay();
-
-			await clickContent("content");
-
-			expect(mocks.requestClose).not.toHaveBeenCalled();
-		});
-
-		it("does not close on a press from the content released on the dialog", async () => {
-			const user = userEvent.setup();
-			renderOverlay();
-
-			await user.pointer([
-				{
-					keys: "[MouseLeft>]",
-					target: getContent(),
-				},
-				{ keys: "[/MouseLeft]", target: getDialog() },
-			]);
-
-			expect(mocks.requestClose).not.toHaveBeenCalled();
-		});
-
-		it("does not close on a press from the dialog released on the content", async () => {
-			const user = userEvent.setup();
-			renderOverlay();
-
-			await user.pointer([
-				{ keys: "[MouseLeft>]", target: getDialog() },
-				{
-					keys: "[/MouseLeft]",
-					target: getContent(),
-				},
-			]);
-
-			expect(mocks.requestClose).not.toHaveBeenCalled();
-		});
-
 		it("closes on Escape", () => {
 			renderOverlay();
 
 			fireEvent.keyDown(getContent(), { code: "Escape" });
 
 			expect(mocks.requestClose).toHaveBeenCalledOnce();
-		});
-
-		it("ignores other keys", () => {
-			renderOverlay();
-
-			fireEvent.keyDown(getContent(), { code: "KeyA" });
-			fireEvent.keyDown(getContent(), { code: "Enter" });
-
-			expect(mocks.requestClose).not.toHaveBeenCalled();
 		});
 
 		it("closes through the callback passed to the children", async () => {
