@@ -100,6 +100,16 @@ describe("Overlay", () => {
 			expect(getDialog().className).toBe("overlay-class custom");
 		});
 
+		it("sizes the dialog to the window", () => {
+			vi.stubGlobal("innerWidth", 1280);
+			vi.stubGlobal("innerHeight", 720);
+
+			renderOverlay();
+
+			expect(getDialog().style.width).toBe("1280px");
+			expect(getDialog().style.height).toBe("720px");
+		});
+
 		it("forwards the ref to the dialog", () => {
 			const ref = createRef<HTMLDialogElement>();
 			render(
