@@ -2,15 +2,13 @@ import clsx from "clsx/lite";
 import {
 	type ReactNode,
 	type RefObject,
-	useEffect,
 	useImperativeHandle,
 	useRef,
 } from "react";
 import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
-import { useViewportSize } from "./hooks";
+import { useOpenClose, useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
-import { ScrollbarHider } from "./scrollbar-hider";
 
 type OverlayChildrenProps = {
 	onRequestClose: () => void;
@@ -40,37 +38,7 @@ export const Overlay = ({
 	// its own, the dialog won't be exposed.
 	useImperativeHandle(externalRef, () => ref.current as HTMLDialogElement, []);
 
-	// Hidden while the overlay is mounted, so any unmount restores them, even
-	// one without a close.
-	useEffect(() => {
-		const scrollbarHider = new ScrollbarHider();
-		scrollbarHider.hide();
-
-		return () => scrollbarHider.restore();
-	}, []);
-
-	useEffect(() => {
-		const dialog = ref.current;
-		if (dialog && !dialog.open) dialog.showModal();
-	}, []);
-
-	const handleRequestClose = (): void => {
-		const dialog = ref.current;
-
-		if (!dialog?.open) return;
-
-		dialog.close();
-
-		// The close starts the transitions, so they can be awaited right away.
-		// A cancelled one rejects, so it's settled rather than fulfilled.
-		const transitions = dialog.getAnimations().map(({ finished }) => finished);
-
-		Promise.allSettled(transitions).then(() => {
-			// The dialog may have been removed in the meantime, together with
-			// whatever `onClose` would close.
-			if (dialog.isConnected) onClose();
-		});
-	};
+	const { requestClose } = useOpenClose({ dialogRef: ref, onClose });
 
 	console.log("backgroundUrl", backgroundUrl);
 
@@ -80,11 +48,11 @@ export const Overlay = ({
 			closedby="none"
 			onClick={({ currentTarget, target }) => {
 				if (target === currentTarget && isBackdropPressRef.current) {
-					handleRequestClose();
+					requestClose();
 				}
 			}}
 			onKeyDown={({ code }) => {
-				if (code === KEY_CODE.ESCAPE) handleRequestClose();
+				if (code === KEY_CODE.ESCAPE) requestClose();
 			}}
 			onPointerDown={({ currentTarget, target }) => {
 				isBackdropPressRef.current = target === currentTarget;
@@ -95,7 +63,7 @@ export const Overlay = ({
 			ref={ref}
 			style={{ height, width }}
 		>
-			{children?.({ onRequestClose: handleRequestClose })}
+			{children?.({ onRequestClose: requestClose })}
 		</dialog>
 	);
 };
