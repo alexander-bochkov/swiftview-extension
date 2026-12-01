@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { MEDIA_TYPE } from "@/shared/constants";
-import { CLIP, CLIP_URL, PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import { CLIP, CLIP_URL, PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import { collectMediaCandidates } from "./collect-media-candidates";
 
 const mocks = vi.hoisted(() => ({

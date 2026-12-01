@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CLIP, PHOTO } from "@/shared/test-utils";
+import { CLIP, PHOTO } from "@/shared/test-fixtures";
 import type { MediaCandidate, Nullable } from "@/shared/types";
 import type { MediaProbe } from "./use-media-probe";
 import { Viewer } from "./viewer";

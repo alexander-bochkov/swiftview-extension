@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import { PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { ViewerData } from "@/shared/types";
 import { openViewer } from "./open-viewer";
 

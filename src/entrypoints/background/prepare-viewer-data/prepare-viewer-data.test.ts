@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MEDIA_TYPE } from "@/shared/constants";
-import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { ViewerData } from "@/shared/types";
 import { prepareViewerData } from "./prepare-viewer-data";
 

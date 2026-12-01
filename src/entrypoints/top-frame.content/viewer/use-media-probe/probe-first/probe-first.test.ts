@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CLIP, PHOTO } from "@/shared/test-utils";
+import { CLIP, PHOTO } from "@/shared/test-fixtures";
 import type { MediaCandidate, MediaElement } from "@/shared/types";
 import { probeFirst } from "./probe-first";
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CLIP_URL, PHOTO_URL } from "@/shared/test-utils";
+import { CLIP_URL, PHOTO_URL } from "@/shared/test-fixtures";
 import { findMediaElement } from "./find-media-element";
 
 const OTHER_URL = "https://example.com/other.png";

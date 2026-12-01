@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLIP, PHOTO } from "@/shared/test-utils";
+import { CLIP, PHOTO } from "@/shared/test-fixtures";
 import type { MediaCandidate, MediaElement } from "@/shared/types";
 import { useMediaProbe } from "./use-media-probe";
 
