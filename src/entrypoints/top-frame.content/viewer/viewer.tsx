@@ -14,8 +14,8 @@ export const Viewer = ({ backgroundUrl, candidates, onClose }: ViewerProps) => {
 		<Overlay
 			backgroundUrl={backgroundUrl}
 			className={styles.viewer}
+			externalRef={overlayRef}
 			onClose={onClose}
-			ref={overlayRef}
 		>
 			{({ onRequestClose }) => {
 				if (probe.status === "loaded") {
