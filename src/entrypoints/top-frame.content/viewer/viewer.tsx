@@ -12,7 +12,7 @@ export const Viewer = ({ backgroundUrl, candidates, onClose }: ViewerProps) => {
 
 	return (
 		<Overlay
-			backgroundUrl={backgroundUrl}
+			backgroundUrl={probe.status === "failed" ? null : backgroundUrl}
 			className={styles.viewer}
 			externalRef={overlayRef}
 			onClose={onClose}
