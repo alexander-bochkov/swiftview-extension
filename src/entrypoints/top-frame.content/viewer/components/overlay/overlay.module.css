@@ -14,6 +14,10 @@
 	transition-property: display, opacity, overlay;
 	transition-behavior: allow-discrete;
 
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+
 	&[open] {
 		opacity: 1;
 
