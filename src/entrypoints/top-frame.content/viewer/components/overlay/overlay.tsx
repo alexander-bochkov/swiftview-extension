@@ -1,5 +1,11 @@
 import clsx from "clsx/lite";
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import {
+	type ReactNode,
+	type RefObject,
+	useEffect,
+	useImperativeHandle,
+	useRef,
+} from "react";
 import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
 import styles from "./overlay.module.css";
@@ -13,18 +19,23 @@ type OverlayProps = {
 	backgroundUrl: Nullable<string>;
 	children?: (props: OverlayChildrenProps) => ReactNode;
 	className?: string;
+	externalRef?: RefObject<Nullable<HTMLDialogElement>>;
 	onClose: () => void;
-	ref: RefObject<Nullable<HTMLDialogElement>>;
 };
 
 export const Overlay = ({
 	backgroundUrl,
 	children,
 	className,
+	externalRef,
 	onClose,
-	ref,
 }: OverlayProps) => {
+	const ref = useRef<HTMLDialogElement>(null);
 	const isBackdropPressRef = useRef(false);
+
+	// For now, the image viewer uses the dialog as its container. Once it has
+	// its own, the dialog won't be exposed.
+	useImperativeHandle(externalRef, () => ref.current as HTMLDialogElement, []);
 
 	// Hidden while the overlay is mounted, so any unmount restores them, even
 	// one without a close.
@@ -38,7 +49,7 @@ export const Overlay = ({
 	useEffect(() => {
 		const dialog = ref.current;
 		if (dialog && !dialog.open) dialog.showModal();
-	}, [ref]);
+	}, []);
 
 	const handleRequestClose = (): void => {
 		const dialog = ref.current;
