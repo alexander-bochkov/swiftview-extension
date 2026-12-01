@@ -8,6 +8,7 @@ import {
 } from "react";
 import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
+import { useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
 import { ScrollbarHider } from "./scrollbar-hider";
 
@@ -32,6 +33,8 @@ export const Overlay = ({
 }: OverlayProps) => {
 	const ref = useRef<HTMLDialogElement>(null);
 	const isBackdropPressRef = useRef(false);
+
+	const { height, width } = useViewportSize();
 
 	// For now, the image viewer uses the dialog as its container. Once it has
 	// its own, the dialog won't be exposed.
@@ -90,6 +93,7 @@ export const Overlay = ({
 				isBackdropPressRef.current &&= target === currentTarget;
 			}}
 			ref={ref}
+			style={{ height, width }}
 		>
 			{children?.({ onRequestClose: handleRequestClose })}
 		</dialog>
