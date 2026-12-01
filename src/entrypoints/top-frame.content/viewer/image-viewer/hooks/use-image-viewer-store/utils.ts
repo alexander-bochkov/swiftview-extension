@@ -1,6 +1,5 @@
-import type { Nullable, Point } from "@/shared/types";
+import type { Nullable, Point, Size } from "@/shared/types";
 import { MAX_SCALE, NATURAL_SIZE_SCALE } from "./constants";
-import type { Size } from "./types";
 
 export const getOffsetLimit = (content: Size, container: Size): Point => ({
 	x: Math.max(0, (content.width - container.width) / 2),

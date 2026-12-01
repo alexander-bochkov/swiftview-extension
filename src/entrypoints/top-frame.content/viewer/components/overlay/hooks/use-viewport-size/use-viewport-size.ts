@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
+import type { Size } from "@/shared/types";
 
-type ViewportSize = Readonly<{
-	height: number;
-	width: number;
-}>;
-
-const getViewportSize = (): ViewportSize => ({
+const getViewportSize = (): Size => ({
 	height: window.innerHeight,
 	width: window.innerWidth,
 });
 
-export const useViewportSize = (): ViewportSize => {
+export const useViewportSize = (): Size => {
 	const [size, setSize] = useState(getViewportSize);
 
 	useEffect(() => {

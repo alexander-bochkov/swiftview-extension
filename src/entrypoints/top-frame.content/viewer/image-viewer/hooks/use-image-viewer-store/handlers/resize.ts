@@ -1,5 +1,6 @@
+import type { Size } from "@/shared/types";
 import { ZERO_POINT } from "../constants";
-import type { ImageViewerState, Size } from "../types";
+import type { ImageViewerState } from "../types";
 import { getFitScale, getRotatedSize, normalizeSize } from "../utils";
 
 export const resize = (

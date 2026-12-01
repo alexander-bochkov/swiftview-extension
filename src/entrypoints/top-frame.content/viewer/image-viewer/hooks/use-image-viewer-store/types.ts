@@ -1,11 +1,6 @@
 import type { ActionDispatch } from "react";
-import type { Nullable, Point } from "@/shared/types";
+import type { Nullable, Point, Size } from "@/shared/types";
 import type { FlipDirection, RotateDirection } from "../../types";
-
-export type Size = Readonly<{
-	height: number;
-	width: number;
-}>;
 
 export type ZoomPayload = Readonly<{
 	factor: number;

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Size } from "@/shared/types";
 import { ImageViewer } from "./image-viewer";
 
 // The buttons contain only an icon, so render its name to make them queryable.
@@ -9,8 +10,6 @@ vi.mock("../components/icon", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../components/icon")>()),
 	Icon: ({ name }: { name: string }) => name,
 }));
-
-type Size = { height: number; width: number };
 
 // An image of 400x200 in a container of 500x100 fits at 50%. The layout box
 // sits at 0, 0 in the natural size, so the fitted image is moved by 50, -50.

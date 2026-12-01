@@ -1,7 +1,8 @@
 import { useMemo, useReducer } from "react";
+import type { Size } from "@/shared/types";
 import { NATURAL_SIZE_SCALE, ZERO_POINT } from "./constants";
 import { reducer } from "./reducer";
-import type { ImageViewerState, ImageViewerStore, Size } from "./types";
+import type { ImageViewerState, ImageViewerStore } from "./types";
 
 const createInitialState = (naturalSize: Size): ImageViewerState => ({
 	blockingTransition: null,

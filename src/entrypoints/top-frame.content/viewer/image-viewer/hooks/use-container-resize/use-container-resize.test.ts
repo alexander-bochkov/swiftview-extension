@@ -1,10 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import type { RefObject } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Size } from "@/shared/types";
 import type { ImageViewerStore } from "../use-image-viewer-store";
 import { useContainerResize } from "./use-container-resize";
-
-type Size = { height: number; width: number };
 
 describe("useContainerResize", () => {
 	const disconnect = vi.fn();
