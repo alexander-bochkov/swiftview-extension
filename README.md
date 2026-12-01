@@ -68,13 +68,12 @@ SwiftView collects no data and sends nothing anywhere. The only requests it make
 
 SwiftView is built with [WXT](https://wxt.dev), [React](https://react.dev) and [TypeScript](https://www.typescriptlang.org), and needs [Node.js](https://nodejs.org) 26. After `npm install`:
 
-| Command             | What it does                                                                    |
-| ------------------- | ------------------------------------------------------------------------------- |
-| `npm run dev`       | Opens Chrome with the extension loaded and reloads it on changes.               |
-| `npm run build`     | Checks the types and builds the extension into `.output/chrome-mv3`.            |
-| `npm run zip`       | Builds the extension and packs it into a zip file in `.output`.                 |
-| `npm test`          | Runs the tests.                                                                 |
-| `npm run storybook` | Opens [Storybook](https://storybook.js.org) with the viewer and its components. |
+| Command         | What it does                                                         |
+| --------------- | -------------------------------------------------------------------- |
+| `npm run dev`   | Opens Chrome with the extension loaded and reloads it on changes.    |
+| `npm run build` | Checks the types and builds the extension into `.output/chrome-mv3`. |
+| `npm run zip`   | Builds the extension and packs it into a zip file in `.output`.      |
+| `npm test`      | Runs the tests.                                                      |
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). Before each commit, Git hooks check the message and run [Biome](https://biomejs.dev), the type check and the tests related to the change.
 

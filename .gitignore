@@ -2,4 +2,3 @@
 .vitest
 .wxt
 node_modules
-storybook-static
