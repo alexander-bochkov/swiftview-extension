@@ -1,4 +1,4 @@
-import type { Nullable, Point } from "@/shared/types";
+import type { Point } from "@/shared/types";
 
 type Style = Readonly<{
 	priority: string;
@@ -8,11 +8,10 @@ type Style = Readonly<{
 
 // Hides the scrollbars of the page while the viewer is open. Not with
 // `overflow: hidden`, which misses pages that scroll an inner element; the
-// scrolling itself is prevented by ViewerIsolator. Pages sized with `vw` may
-// still reflow.
+// scrolling itself is prevented by ViewerIsolator. The page reflows behind the
+// overlay.
 export class ScrollbarHider {
 	private isHidden = false;
-	private scrollExtender: Nullable<HTMLElement> = null;
 	private scrollPosition: Point = { x: 0, y: 0 };
 	private styles: Style[] = [];
 
@@ -22,29 +21,7 @@ export class ScrollbarHider {
 		this.isHidden = true;
 		this.scrollPosition = { x: window.scrollX, y: window.scrollY };
 
-		const root = document.documentElement;
-
-		// Measured before the styles change, the scrollbars are gone after.
-		const scrollbarWidth = window.innerWidth - root.clientWidth;
-		const scrollbarHeight = window.innerHeight - root.clientHeight;
-
-		if (scrollbarWidth > 0 || scrollbarHeight > 0) {
-			this.extendScrollArea(
-				root.scrollWidth + scrollbarWidth,
-				root.scrollHeight + scrollbarHeight,
-			);
-		}
-
 		this.setStyle("scrollbar-width", "none");
-
-		if (scrollbarWidth > 0) {
-			const { paddingRight } = getComputedStyle(root);
-
-			this.setStyle(
-				"padding-right",
-				`${parseFloat(paddingRight) + scrollbarWidth}px`,
-			);
-		}
 	}
 
 	restore(): void {
@@ -52,31 +29,8 @@ export class ScrollbarHider {
 
 		this.isHidden = false;
 
-		this.scrollExtender?.remove();
-		this.scrollExtender = null;
-
 		this.restoreStyles();
 		this.restoreScrollPosition();
-	}
-
-	// Otherwise a page scrolled to the end is scrolled back by the scrollbar
-	// size. A custom element with important styles, so the page can't style it.
-	private extendScrollArea(width: number, height: number): void {
-		this.scrollExtender = document.createElement("swiftview-scroll-extender");
-
-		this.scrollExtender.style.cssText = [
-			"position: absolute !important",
-			"top: 0 !important",
-			"left: 0 !important",
-			"visibility: hidden !important",
-			`width: ${width}px !important`,
-			`height: ${height}px !important`,
-			"padding: 0 !important",
-			"margin: 0 !important",
-			"border: 0 !important",
-		].join("; ");
-
-		document.documentElement.append(this.scrollExtender);
 	}
 
 	private setStyle(property: string, value: string): void {
@@ -102,7 +56,8 @@ export class ScrollbarHider {
 		this.styles = [];
 	}
 
-	// A safety net, in case the page moved anyway, e.g. its content shrank.
+	// Hidden scrollbars grow the viewport, so a page scrolled to the end is
+	// pulled back. Its content may also reflow to a different height.
 	private restoreScrollPosition(): void {
 		const { x, y } = this.scrollPosition;
 
