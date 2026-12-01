@@ -10,11 +10,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // The page styles it changes are covered by its own tests.
-vi.mock("./scrollbar-hider", () => ({
-	ScrollbarHider: class {
-		hide = mocks.hide;
-		restore = mocks.restore;
-	},
+vi.mock("./use-scrollbar-hider", () => ({
+	useScrollbarHider: () => ({ hide: mocks.hide, restore: mocks.restore }),
 }));
 
 // A transition whose end the test controls.
@@ -219,14 +216,6 @@ describe("useOpenClose", () => {
 			await act(async () => fade.end());
 
 			expect(mocks.hide).not.toHaveBeenCalled();
-		});
-
-		it("restores them on unmount", () => {
-			const { unmount } = renderDialog();
-
-			unmount();
-
-			expect(mocks.restore).toHaveBeenCalledOnce();
 		});
 	});
 });

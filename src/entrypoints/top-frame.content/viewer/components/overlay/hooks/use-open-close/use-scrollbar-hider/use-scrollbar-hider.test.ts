@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import {
 	afterEach,
 	beforeEach,
@@ -7,10 +8,9 @@ import {
 	type MockInstance,
 	vi,
 } from "vitest";
-import { ScrollbarHider } from "./scrollbar-hider";
+import { useScrollbarHider } from "./use-scrollbar-hider";
 
-describe("ScrollbarHider", () => {
-	let hider: ScrollbarHider;
+describe("useScrollbarHider", () => {
 	let scrollTo: MockInstance<typeof window.scrollTo>;
 
 	const rootStyle = document.documentElement.style;
@@ -28,19 +28,22 @@ describe("ScrollbarHider", () => {
 	beforeEach(() => {
 		setScrollPosition(0, 0);
 		scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-
-		hider = new ScrollbarHider();
 	});
 
 	afterEach(() => {
-		hider.restore();
 		rootStyle.cssText = "";
 		vi.restoreAllMocks();
 	});
 
+	// Unmounted after each test by Testing Library, which restores the page.
+	const renderHider = () =>
+		renderHook(() => useScrollbarHider()).result.current;
+
 	describe("hide", () => {
 		it("hides the scrollbars of the page", () => {
-			hider.hide();
+			const { hide } = renderHider();
+
+			hide();
 
 			expect(getStyle("scrollbar-width")).toEqual({
 				priority: "important",
@@ -49,17 +52,20 @@ describe("ScrollbarHider", () => {
 		});
 
 		it("leaves the overflow of the page alone", () => {
-			hider.hide();
+			const { hide } = renderHider();
+
+			hide();
 
 			expect(getStyle("overflow").value).toBe("");
 		});
 
 		it("does nothing when already hidden", () => {
 			rootStyle.setProperty("scrollbar-width", "thin");
+			const { hide, restore } = renderHider();
 
-			hider.hide();
-			hider.hide();
-			hider.restore();
+			hide();
+			hide();
+			restore();
 
 			// A second hide would have saved its own style as the page's.
 			expect(getStyle("scrollbar-width").value).toBe("thin");
@@ -68,17 +74,20 @@ describe("ScrollbarHider", () => {
 
 	describe("restore", () => {
 		it("removes the styles", () => {
-			hider.hide();
-			hider.restore();
+			const { hide, restore } = renderHider();
+
+			hide();
+			restore();
 
 			expect(rootStyle.cssText).toBe("");
 		});
 
 		it("restores the inline styles of the page", () => {
 			rootStyle.setProperty("scrollbar-width", "thin", "important");
+			const { hide, restore } = renderHider();
 
-			hider.hide();
-			hider.restore();
+			hide();
+			restore();
 
 			expect(getStyle("scrollbar-width")).toEqual({
 				priority: "important",
@@ -88,11 +97,12 @@ describe("ScrollbarHider", () => {
 
 		it("restores the scroll position", () => {
 			setScrollPosition(10, 500);
-			hider.hide();
+			const { hide, restore } = renderHider();
+			hide();
 
 			// The browser scrolled the page back while the scrollbars were hidden.
 			setScrollPosition(10, 485);
-			hider.restore();
+			restore();
 
 			expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
 				behavior: "instant",
@@ -103,9 +113,10 @@ describe("ScrollbarHider", () => {
 
 		it("does not scroll when the position has not changed", () => {
 			setScrollPosition(10, 500);
+			const { hide, restore } = renderHider();
 
-			hider.hide();
-			hider.restore();
+			hide();
+			restore();
 
 			expect(scrollTo).not.toHaveBeenCalled();
 		});
@@ -113,22 +124,44 @@ describe("ScrollbarHider", () => {
 		it("does nothing when not hidden", () => {
 			rootStyle.setProperty("scrollbar-width", "thin");
 			setScrollPosition(10, 500);
+			const { restore } = renderHider();
 
-			hider.restore();
+			restore();
 
 			expect(getStyle("scrollbar-width").value).toBe("thin");
 			expect(scrollTo).not.toHaveBeenCalled();
 		});
 
 		it("allows hiding again", () => {
-			hider.hide();
-			hider.restore();
-			hider.hide();
+			const { hide, restore } = renderHider();
+
+			hide();
+			restore();
+			hide();
 
 			expect(getStyle("scrollbar-width")).toEqual({
 				priority: "important",
 				value: "none",
 			});
 		});
+
+		it("restores the scrollbars on unmount", () => {
+			const { result, unmount } = renderHook(() => useScrollbarHider());
+			result.current.hide();
+
+			unmount();
+
+			expect(rootStyle.cssText).toBe("");
+		});
+	});
+
+	it("keeps the functions across renders", () => {
+		const { rerender, result } = renderHook(() => useScrollbarHider());
+		const { hide, restore } = result.current;
+
+		rerender();
+
+		expect(result.current.hide).toBe(hide);
+		expect(result.current.restore).toBe(restore);
 	});
 });
