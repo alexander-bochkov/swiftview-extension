@@ -90,6 +90,27 @@ describe("Overlay", () => {
 		});
 	});
 
+	// How the background loads is covered by its own tests.
+	describe("background", () => {
+		const IMAGE_URL = "https://example.com/image.png";
+
+		// The image is decorative, so it has no role of its own.
+		const queryImage = () =>
+			screen.queryByRole("presentation", { hidden: true });
+
+		it("renders the background with the image", () => {
+			render(<Overlay backgroundUrl={IMAGE_URL} onClose={onClose} />);
+
+			expect(queryImage()?.getAttribute("src")).toBe(IMAGE_URL);
+		});
+
+		it("renders no background without an image", () => {
+			render(<Overlay backgroundUrl={null} onClose={onClose} />);
+
+			expect(queryImage()).toBeNull();
+		});
+	});
+
 	describe("triggers", () => {
 		it("opens and closes the dialog with the hook", () => {
 			renderOverlay();
