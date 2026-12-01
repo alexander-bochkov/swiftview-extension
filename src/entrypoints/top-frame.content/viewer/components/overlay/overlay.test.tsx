@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Hooks from "./hooks";
 import { Overlay } from "./overlay";
@@ -78,15 +77,6 @@ describe("Overlay", () => {
 
 			expect(getDialog().style.width).toBe("1280px");
 			expect(getDialog().style.height).toBe("720px");
-		});
-
-		it("forwards the ref to the dialog", () => {
-			const ref = createRef<HTMLDialogElement>();
-			render(
-				<Overlay backgroundUrl={null} externalRef={ref} onClose={onClose} />,
-			);
-
-			expect(ref.current).toBe(getDialog());
 		});
 	});
 
