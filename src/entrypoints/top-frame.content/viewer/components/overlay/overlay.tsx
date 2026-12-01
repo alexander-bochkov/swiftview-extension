@@ -1,9 +1,8 @@
 import clsx from "clsx/lite";
 import { type ReactNode, useRef } from "react";
-import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
 import { Background } from "./components";
-import { useOpenClose, useViewportSize } from "./hooks";
+import { useCloseTriggers, useOpenClose, useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
 
 type OverlayChildrenProps = {
@@ -24,30 +23,16 @@ export const Overlay = ({
 	onClose,
 }: OverlayProps) => {
 	const ref = useRef<HTMLDialogElement>(null);
-	const isBackdropPressRef = useRef(false);
-
-	const { height, width } = useViewportSize();
 
 	const { requestClose } = useOpenClose({ dialogRef: ref, onClose });
+	const closeTriggerProps = useCloseTriggers({ requestClose });
+	const { height, width } = useViewportSize();
 
 	return (
 		<dialog
+			{...closeTriggerProps}
 			className={clsx(styles.overlay, className)}
 			closedby="none"
-			onClick={({ currentTarget, target }) => {
-				if (target === currentTarget && isBackdropPressRef.current) {
-					requestClose();
-				}
-			}}
-			onKeyDown={({ code }) => {
-				if (code === KEY_CODE.ESCAPE) requestClose();
-			}}
-			onPointerDown={({ currentTarget, target }) => {
-				isBackdropPressRef.current = target === currentTarget;
-			}}
-			onPointerUp={({ currentTarget, target }) => {
-				isBackdropPressRef.current &&= target === currentTarget;
-			}}
 			ref={ref}
 			style={{ height, width }}
 		>
