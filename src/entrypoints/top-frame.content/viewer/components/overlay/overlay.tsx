@@ -7,6 +7,7 @@ import {
 } from "react";
 import { KEY_CODE } from "@/shared/constants";
 import type { Nullable } from "@/shared/types";
+import { Background } from "./components";
 import { useOpenClose, useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
 
@@ -40,8 +41,6 @@ export const Overlay = ({
 
 	const { requestClose } = useOpenClose({ dialogRef: ref, onClose });
 
-	console.log("backgroundUrl", backgroundUrl);
-
 	return (
 		<dialog
 			className={clsx(styles.overlay, className)}
@@ -63,6 +62,7 @@ export const Overlay = ({
 			ref={ref}
 			style={{ height, width }}
 		>
+			{backgroundUrl && <Background url={backgroundUrl} />}
 			{children?.({ onRequestClose: requestClose })}
 		</dialog>
 	);
