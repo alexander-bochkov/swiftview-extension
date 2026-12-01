@@ -12,7 +12,7 @@ import {
 	vi,
 } from "vitest";
 import { ContentScriptContext } from "wxt/utils/content-script-context";
-import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import { CLIP, PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { ViewerData } from "@/shared/types";
 import type { ViewerProps } from "../types";
 import { ViewerFont } from "./viewer-font";

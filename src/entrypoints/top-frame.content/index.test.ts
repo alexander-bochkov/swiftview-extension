@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
-import { CLIP, PHOTO } from "@/shared/test-utils";
+import { CLIP, PHOTO } from "@/shared/test-fixtures";
 import contentScript from "./index";
 
 const mocks = vi.hoisted(() => ({

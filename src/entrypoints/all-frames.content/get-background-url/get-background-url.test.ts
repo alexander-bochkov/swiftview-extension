@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLIP_URL, PHOTO_URL } from "@/shared/test-utils";
+import { CLIP_URL, PHOTO_URL } from "@/shared/test-fixtures";
 import { getBackgroundUrl } from "./get-background-url";
 
 const POSTER_URL = "https://example.com/poster.png";

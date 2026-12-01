@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
 import { MEDIA_TYPE } from "@/shared/constants";
-import { PHOTO, PHOTO_URL } from "@/shared/test-utils";
+import { PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { MediaCandidate } from "@/shared/types";
 import contentScript from "./index";
 
