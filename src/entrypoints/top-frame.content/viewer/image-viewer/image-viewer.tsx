@@ -1,5 +1,5 @@
-import { type RefObject, useLayoutEffect } from "react";
-import type { Nullable, Point } from "@/shared/types";
+import { useLayoutEffect, useRef } from "react";
+import type { Point } from "@/shared/types";
 import { ExternalElement, Toolbar } from "../components";
 import {
 	selectIsReady,
@@ -11,7 +11,6 @@ import { ImageTools } from "./image-tools";
 import styles from "./image-viewer.module.css";
 
 type ImageViewerProps = {
-	containerRef: RefObject<Nullable<HTMLElement>>;
 	image: HTMLImageElement;
 	onClose: () => void;
 };
@@ -21,11 +20,9 @@ type ImageViewerProps = {
 // move to stay within its bounds.
 const CONTAINER_CENTER: Point = { x: 0, y: 0 };
 
-export const ImageViewer = ({
-	containerRef,
-	image,
-	onClose,
-}: ImageViewerProps) => {
+export const ImageViewer = ({ image, onClose }: ImageViewerProps) => {
+	const containerRef = useRef<HTMLDivElement>(null);
+
 	const store = useImageViewerStore({
 		height: image.naturalHeight,
 		width: image.naturalWidth,
@@ -66,7 +63,9 @@ export const ImageViewer = ({
 					)
 				}
 			/>
-			<ExternalElement {...boxProps} className={styles.box} element={image} />
+			<div className={styles.container} ref={containerRef}>
+				<ExternalElement {...boxProps} className={styles.box} element={image} />
+			</div>
 		</>
 	);
 };
