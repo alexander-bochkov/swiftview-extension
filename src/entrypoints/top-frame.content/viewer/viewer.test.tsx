@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CLIP, PHOTO } from "@/shared/test-utils";
-import type { MediaCandidate } from "@/shared/types";
+import type { MediaCandidate, Nullable } from "@/shared/types";
 import type { MediaProbe } from "./use-media-probe";
 import { Viewer } from "./viewer";
 
@@ -50,13 +50,22 @@ describe("Viewer", () => {
 	const renderViewer = (
 		probe: MediaProbe,
 		candidates: MediaCandidate[] = [PHOTO],
+		backgroundUrl: Nullable<string> = null,
 	) => {
 		mocks.useMediaProbe.mockReturnValue(probe);
 
 		return render(
-			<Viewer backgroundUrl={null} candidates={candidates} onClose={onClose} />,
+			<Viewer
+				backgroundUrl={backgroundUrl}
+				candidates={candidates}
+				onClose={onClose}
+			/>,
 		);
 	};
+
+	// The background image is decorative, so it has no role of its own.
+	const queryBackgroundImage = () =>
+		screen.queryByRole("presentation", { hidden: true });
 
 	const getImageViewerProps = (): ImageViewerProps => {
 		const props = mocks.ImageViewer.mock.lastCall?.[0];
@@ -101,6 +110,12 @@ describe("Viewer", () => {
 			renderViewer({ status: "loading" });
 
 			expect(screen.getByText("spinner")).toBeDefined();
+		});
+
+		it("shows the background", () => {
+			renderViewer({ status: "loading" }, [PHOTO], PHOTO.url);
+
+			expect(queryBackgroundImage()?.getAttribute("src")).toBe(PHOTO.url);
 		});
 	});
 
@@ -172,6 +187,25 @@ describe("Viewer", () => {
 			renderViewer({ status: "failed" });
 
 			expect(screen.queryByText("spinner")).toBeNull();
+		});
+
+		it("drops the background", () => {
+			const { rerender } = renderViewer(
+				{ status: "loading" },
+				[PHOTO],
+				PHOTO.url,
+			);
+
+			mocks.useMediaProbe.mockReturnValue({ status: "failed" });
+			rerender(
+				<Viewer
+					backgroundUrl={PHOTO.url}
+					candidates={[PHOTO]}
+					onClose={onClose}
+				/>,
+			);
+
+			expect(queryBackgroundImage()).toBeNull();
 		});
 	});
 });
