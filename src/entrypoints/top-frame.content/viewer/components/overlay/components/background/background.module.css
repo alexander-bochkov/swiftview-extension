@@ -1,6 +1,9 @@
 .background {
+	--blur: 75px;
+
 	position: absolute;
 	inset: 0;
+	overflow: hidden;
 	pointer-events: none;
 	opacity: 0;
 
@@ -9,7 +12,6 @@
 		inset: 0;
 		content: "";
 		background-color: rgb(128 128 128 / 50%);
-		backdrop-filter: blur(75px);
 	}
 
 	&.loaded {
@@ -21,10 +23,14 @@
 		}
 	}
 
+	/* Blurred with `filter`, not a `backdrop-filter` on the layer above, which
+		left a transparent image unblurred until the fade ended. */
 	img {
-		display: block;
-		width: 100%;
-		height: 100%;
+		position: absolute;
+		inset: calc(var(--blur) * -2);
+		width: calc(100% + var(--blur) * 4);
+		height: calc(100% + var(--blur) * 4);
 		object-fit: cover;
+		filter: blur(var(--blur));
 	}
 }
