@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useState } from "react";
 import type { Nullable } from "@/shared/types";
+import { runAfterAnimations } from "../../../../utils";
 import { ScrollbarHider } from "./scrollbar-hider";
 
 type UseOpenCloseOptions = {
@@ -25,18 +26,12 @@ export const useOpenClose = ({
 
 		// The scrollbars are hidden after the fade in, so the page reflows behind
 		// the dialog.
-		const transitions = dialog.getAnimations().map(({ finished }) => finished);
-
-		const controller = new AbortController();
-
-		Promise.allSettled(transitions).then(() => {
-			if (controller.signal.aborted || !dialog.open) return;
-
-			scrollbarHider.hide();
+		const cancel = runAfterAnimations(dialog, () => {
+			if (dialog.open) scrollbarHider.hide();
 		});
 
 		return () => {
-			controller.abort();
+			cancel();
 			scrollbarHider.restore();
 		};
 	}, [dialogRef, scrollbarHider]);
@@ -50,11 +45,7 @@ export const useOpenClose = ({
 		scrollbarHider.restore();
 		dialog.close();
 
-		// The close starts the transitions. A cancelled one rejects, so they're
-		// awaited with allSettled.
-		const transitions = dialog.getAnimations().map(({ finished }) => finished);
-
-		Promise.allSettled(transitions).then(() => {
+		runAfterAnimations(dialog, () => {
 			// The dialog may have been removed in the meantime, together with
 			// whatever `onClose` would close.
 			if (dialog.isConnected) onClose();
