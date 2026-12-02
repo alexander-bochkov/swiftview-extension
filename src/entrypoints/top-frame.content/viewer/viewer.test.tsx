@@ -7,6 +7,7 @@ import type { MediaProbe } from "./use-media-probe";
 import { Viewer } from "./viewer";
 
 type ImageViewerProps = {
+	readonly containerRef: { readonly current: HTMLElement | null };
 	readonly image: HTMLImageElement;
 	readonly onClose: () => void;
 };
@@ -126,6 +127,9 @@ describe("Viewer", () => {
 
 			expect(screen.getByText("image viewer")).toBeDefined();
 			expect(getImageViewerProps()).toMatchObject({ image });
+			expect(getImageViewerProps().containerRef.current).toBeInstanceOf(
+				HTMLDialogElement,
+			);
 		});
 
 		it("shows neither the loader nor its own close button", () => {

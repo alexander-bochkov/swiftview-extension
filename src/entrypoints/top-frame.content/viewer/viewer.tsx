@@ -14,10 +14,14 @@ export const Viewer = ({ backgroundUrl, candidates, onClose }: ViewerProps) => {
 			className={styles.viewer}
 			onClose={onClose}
 		>
-			{({ onRequestClose }) => {
+			{({ containerRef, onRequestClose }) => {
 				if (probe.status === "loaded") {
 					return probe.element instanceof HTMLImageElement ? (
-						<ImageViewer image={probe.element} onClose={onRequestClose} />
+						<ImageViewer
+							containerRef={containerRef}
+							image={probe.element}
+							onClose={onRequestClose}
+						/>
 					) : (
 						<VideoViewer onClose={onRequestClose} video={probe.element} />
 					);

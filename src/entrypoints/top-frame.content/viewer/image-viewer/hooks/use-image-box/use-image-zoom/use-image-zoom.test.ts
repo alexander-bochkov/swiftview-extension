@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import type { MouseEvent, RefObject } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageViewerStore } from "../../use-image-viewer-store";
 import { useImageZoom } from "./use-image-zoom";
 
@@ -10,8 +10,7 @@ describe("useImageZoom", () => {
 	let element: HTMLElement;
 
 	beforeEach(() => {
-		// In the document, whose root gets the wheel.
-		element = document.body.appendChild(document.createElement("div"));
+		element = document.createElement("div");
 
 		vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
 			height: 100,
@@ -19,10 +18,6 @@ describe("useImageZoom", () => {
 			top: 0,
 			width: 500,
 		} as DOMRect);
-	});
-
-	afterEach(() => {
-		element.remove();
 	});
 
 	const renderZoom = (
@@ -33,18 +28,11 @@ describe("useImageZoom", () => {
 		return renderHook(() => useImageZoom({ containerRef, store }));
 	};
 
-	const wheel = (
-		init: WheelEventInit,
-		target: Element = element,
-	): WheelEvent => {
-		const e = new WheelEvent("wheel", {
-			bubbles: true,
-			cancelable: true,
-			...init,
-		});
+	const wheel = (init: WheelEventInit): WheelEvent => {
+		const e = new WheelEvent("wheel", { cancelable: true, ...init });
 
 		act(() => {
-			target.dispatchEvent(e);
+			element.dispatchEvent(e);
 		});
 
 		return e;
@@ -105,17 +93,6 @@ describe("useImageZoom", () => {
 			renderZoom();
 
 			wheel({ clientX: 290, clientY: 60, deltaY: -100 });
-
-			expect(dispatch).toHaveBeenCalledExactlyOnceWith({
-				payload: { factor: expect.any(Number), point: { x: 40, y: 10 } },
-				type: "ZOOM",
-			});
-		});
-
-		it("zooms on a wheel outside the container too", () => {
-			renderZoom();
-
-			wheel({ clientX: 290, clientY: 60, deltaY: -100 }, document.body);
 
 			expect(dispatch).toHaveBeenCalledExactlyOnceWith({
 				payload: { factor: expect.any(Number), point: { x: 40, y: 10 } },

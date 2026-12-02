@@ -1,11 +1,12 @@
 import clsx from "clsx/lite";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import type { Nullable } from "@/shared/types";
 import { Background } from "./components";
 import { useCloseTriggers, useOpenClose, useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
 
 type OverlayChildrenProps = {
+	containerRef: RefObject<Nullable<HTMLElement>>;
 	onRequestClose: () => void;
 };
 
@@ -37,7 +38,7 @@ export const Overlay = ({
 			style={{ height, width }}
 		>
 			{backgroundUrl && <Background url={backgroundUrl} />}
-			{children?.({ onRequestClose: requestClose })}
+			{children?.({ containerRef: ref, onRequestClose: requestClose })}
 		</dialog>
 	);
 };

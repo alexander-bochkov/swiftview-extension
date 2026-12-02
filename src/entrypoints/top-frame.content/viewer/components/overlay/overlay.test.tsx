@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Hooks from "./hooks";
 import { Overlay } from "./overlay";
@@ -59,6 +60,21 @@ describe("Overlay", () => {
 
 			expect(getDialog()).toBeInstanceOf(HTMLDialogElement);
 			expect(getContent()).toBeDefined();
+		});
+
+		it("passes the dialog to the children as their container", () => {
+			const children = vi.fn<
+				NonNullable<ComponentProps<typeof Overlay>["children"]>
+			>(() => null);
+			render(
+				<Overlay backgroundUrl={null} onClose={onClose}>
+					{children}
+				</Overlay>,
+			);
+
+			expect(children.mock.lastCall?.[0].containerRef.current).toBe(
+				getDialog(),
+			);
 		});
 
 		it("merges the custom class name with the overlay class", () => {
