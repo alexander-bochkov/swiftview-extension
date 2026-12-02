@@ -31,6 +31,10 @@
 		background-color: rgb(128 128 128 / 70%);
 		box-shadow: none;
 		transform: scale(90%);
+
+		@media (prefers-reduced-motion: reduce) {
+			transform: none;
+		}
 	}
 
 	svg {
