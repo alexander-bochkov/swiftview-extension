@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Size } from "@/shared/types";
 import { ImageViewer } from "./image-viewer";
@@ -87,10 +88,20 @@ describe("ImageViewer", () => {
 		return box;
 	};
 
+	// In a container, as the wheel is listened to on it.
 	const renderViewer = (size = IMAGE) => {
+		const containerRef = createRef<HTMLDivElement>();
 		const image = createImage(size);
 
-		render(<ImageViewer image={image} onClose={onClose} />);
+		render(
+			<div ref={containerRef}>
+				<ImageViewer
+					containerRef={containerRef}
+					image={image}
+					onClose={onClose}
+				/>
+			</div>,
+		);
 
 		return { box: getBox(image), image };
 	};

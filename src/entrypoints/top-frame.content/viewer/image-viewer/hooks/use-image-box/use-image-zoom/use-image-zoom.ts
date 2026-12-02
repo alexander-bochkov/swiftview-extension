@@ -41,12 +41,9 @@ export const useImageZoom = ({
 
 		const controller = new AbortController();
 
-		const handleWheel = (e: Event) => {
+		const handleWheel = (e: WheelEvent) => {
 			e.preventDefault();
-			// The root is a plain Node, so its listeners get a plain Event.
-			if (!(e instanceof WheelEvent) || hasModifierKey(e) || e.deltaY === 0) {
-				return;
-			}
+			if (hasModifierKey(e) || e.deltaY === 0) return;
 
 			const factor = getZoomFactor(e.deltaY);
 			const point = getContainerPoint(container, e);
@@ -54,9 +51,7 @@ export const useImageZoom = ({
 			dispatch({ payload: { factor, point }, type: "ZOOM" });
 		};
 
-		// On the root of the viewer, so the wheel zooms anywhere over it. The
-		// container lets the pointer through, for the overlay's close on a click.
-		container.getRootNode().addEventListener("wheel", handleWheel, {
+		container.addEventListener("wheel", handleWheel, {
 			passive: false,
 			signal: controller.signal,
 		});
