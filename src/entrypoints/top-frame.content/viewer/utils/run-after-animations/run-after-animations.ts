@@ -5,14 +5,14 @@ export const runAfterAnimations = (
 	callback: () => void,
 	filter: (animation: Animation) => boolean = () => true,
 ): (() => void) => {
-	const transitions = element
+	const animationsFinished = element
 		.getAnimations()
 		.filter(filter)
 		.map(({ finished }) => finished);
 
 	const controller = new AbortController();
 
-	Promise.allSettled(transitions).then(() => {
+	Promise.allSettled(animationsFinished).then(() => {
 		if (!controller.signal.aborted) callback();
 	});
 
