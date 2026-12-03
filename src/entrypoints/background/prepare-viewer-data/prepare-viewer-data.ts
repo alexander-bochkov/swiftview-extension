@@ -8,9 +8,8 @@ export const prepareViewerData = async (
 	srcCandidate: MediaCandidate,
 ): Promise<ViewerData> => {
 	const fallback: ViewerData = {
-		backgroundUrl:
-			srcCandidate.type === MEDIA_TYPE.IMAGE ? srcCandidate.url : null,
 		candidates: [srcCandidate],
+		coverUrl: srcCandidate.type === MEDIA_TYPE.IMAGE ? srcCandidate.url : null,
 	};
 
 	try {

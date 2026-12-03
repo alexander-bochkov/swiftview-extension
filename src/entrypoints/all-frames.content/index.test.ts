@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 	findMediaElement: vi.fn<
 		() => HTMLImageElement | HTMLVideoElement | undefined
 	>(() => undefined),
-	getBackgroundUrl: vi.fn<() => string | null>(() => null),
+	getCoverUrl: vi.fn<() => string | null>(() => null),
 	init: vi.fn(),
 	onMessage: vi.fn(),
 	point: null as { x: number; y: number } | null,
@@ -36,8 +36,8 @@ vi.mock("./find-media-element", () => ({
 	findMediaElement: mocks.findMediaElement,
 }));
 
-vi.mock("./get-background-url", () => ({
-	getBackgroundUrl: mocks.getBackgroundUrl,
+vi.mock("./get-cover-url", () => ({
+	getCoverUrl: mocks.getCoverUrl,
 }));
 
 const LARGE_URL = "https://example.com/photo-large.png";
@@ -117,7 +117,7 @@ describe("on message", () => {
 		);
 	});
 
-	it("gets the background of the media of the menu", () => {
+	it("gets the cover of the media of the menu", () => {
 		const image = document.createElement("img");
 
 		mocks.point = POINT;
@@ -125,27 +125,24 @@ describe("on message", () => {
 
 		prepareViewerData();
 
-		expect(mocks.getBackgroundUrl).toHaveBeenCalledExactlyOnceWith(
-			image,
-			PHOTO_URL,
-		);
+		expect(mocks.getCoverUrl).toHaveBeenCalledExactlyOnceWith(image, PHOTO_URL);
 	});
 
-	it("answers with the background and the candidates", () => {
+	it("answers with the candidates and the cover", () => {
 		mocks.point = POINT;
 		mocks.findMediaElement.mockReturnValueOnce(document.createElement("img"));
-		mocks.getBackgroundUrl.mockReturnValueOnce(PHOTO_URL);
+		mocks.getCoverUrl.mockReturnValueOnce(PHOTO_URL);
 		mocks.collectMediaCandidates.mockReturnValueOnce(CANDIDATES);
 
 		expect(prepareViewerData()).toEqual({
-			backgroundUrl: PHOTO_URL,
 			candidates: CANDIDATES,
+			coverUrl: PHOTO_URL,
 		});
 	});
 
 	it("answers null without the media of the menu", () => {
 		expect(prepareViewerData()).toBeNull();
-		expect(mocks.getBackgroundUrl).not.toHaveBeenCalled();
+		expect(mocks.getCoverUrl).not.toHaveBeenCalled();
 		expect(mocks.collectMediaCandidates).not.toHaveBeenCalled();
 	});
 });

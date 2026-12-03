@@ -1,6 +1,6 @@
 import type { MediaElement, Nullable } from "@/shared/types";
 
-export const getBackgroundUrl = (
+export const getCoverUrl = (
 	el: MediaElement,
 	srcUrl: string,
 ): Nullable<string> =>

@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 	openViewer: vi.fn<() => Promise<OpenResult>>(() => Promise.resolve("opened")),
 	pauseMedia: vi.fn(() => Promise.resolve()),
 	prepareViewerData: vi.fn<() => Promise<ViewerData>>(() =>
-		Promise.resolve({ backgroundUrl: null, candidates: [] }),
+		Promise.resolve({ candidates: [], coverUrl: null }),
 	),
 	shouldAskForFileAccess: vi.fn(() => Promise.resolve(false)),
 	syncMenuWithActiveTab: vi.fn(() => Promise.resolve()),
@@ -167,7 +167,7 @@ describe("on menu item click", () => {
 	});
 
 	it("opens the viewer data", async () => {
-		const viewerData = { backgroundUrl: PHOTO_URL, candidates: [LARGE, PHOTO] };
+		const viewerData = { candidates: [LARGE, PHOTO], coverUrl: PHOTO_URL };
 		mocks.prepareViewerData.mockResolvedValueOnce(viewerData);
 
 		await onClicked(PHOTO_CLICK, { id: TAB_ID });

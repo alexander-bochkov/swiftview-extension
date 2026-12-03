@@ -3,7 +3,7 @@ import type { MediaElement, Optional } from "@/shared/types";
 import { collectMediaCandidates } from "./collect-media-candidates";
 import { ContextMenuTracker } from "./context-menu-tracker";
 import { findMediaElement } from "./find-media-element";
-import { getBackgroundUrl } from "./get-background-url";
+import { getCoverUrl } from "./get-cover-url";
 
 export default defineContentScript({
 	allFrames: true,
@@ -21,8 +21,8 @@ export default defineContentScript({
 			if (!media) return null;
 
 			return {
-				backgroundUrl: getBackgroundUrl(media, srcUrl),
 				candidates: collectMediaCandidates(media, srcUrl),
+				coverUrl: getCoverUrl(media, srcUrl),
 			};
 		});
 

@@ -41,7 +41,7 @@ export class ViewerHost {
 	);
 
 	private state: State = CLOSED;
-	private viewerData: ViewerData = { backgroundUrl: null, candidates: [] };
+	private viewerData: ViewerData = { candidates: [], coverUrl: null };
 
 	constructor(ctx: ContentScriptContext, Viewer: ComponentType<ViewerProps>) {
 		this.ctx = ctx;

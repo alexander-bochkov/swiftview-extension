@@ -11,16 +11,16 @@ type OverlayChildrenProps = {
 };
 
 type OverlayProps = {
-	backgroundUrl: Nullable<string>;
 	children?: (props: OverlayChildrenProps) => ReactNode;
 	className?: string;
+	coverUrl: Nullable<string>;
 	onClose: () => void;
 };
 
 export const Overlay = ({
-	backgroundUrl,
 	children,
 	className,
+	coverUrl,
 	onClose,
 }: OverlayProps) => {
 	const ref = useRef<HTMLDialogElement>(null);
@@ -37,7 +37,7 @@ export const Overlay = ({
 			ref={ref}
 			style={{ height, width }}
 		>
-			{backgroundUrl && <Cover url={backgroundUrl} />}
+			{coverUrl && <Cover url={coverUrl} />}
 			{children?.({ containerRef: ref, onRequestClose: requestClose })}
 		</dialog>
 	);

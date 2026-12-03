@@ -33,10 +33,10 @@ vi.mock("wxt/utils/content-script-ui/shadow-root", async (importOriginal) => {
 	return { ...actual, createShadowRootUi: vi.fn(actual.createShadowRootUi) };
 });
 
-const CLIP_DATA: ViewerData = { backgroundUrl: null, candidates: [CLIP] };
+const CLIP_DATA: ViewerData = { candidates: [CLIP], coverUrl: null };
 const PHOTO_DATA: ViewerData = {
-	backgroundUrl: PHOTO_URL,
 	candidates: [PHOTO],
+	coverUrl: PHOTO_URL,
 };
 
 // Reports the unmount through the cleanup of an effect.

@@ -50,16 +50,12 @@ describe("Viewer", () => {
 	const renderViewer = (
 		probe: MediaProbe,
 		candidates: MediaCandidate[] = [PHOTO],
-		backgroundUrl: Nullable<string> = null,
+		coverUrl: Nullable<string> = null,
 	) => {
 		mocks.useMediaProbe.mockReturnValue(probe);
 
 		return render(
-			<Viewer
-				backgroundUrl={backgroundUrl}
-				candidates={candidates}
-				onClose={onClose}
-			/>,
+			<Viewer candidates={candidates} coverUrl={coverUrl} onClose={onClose} />,
 		);
 	};
 
@@ -198,11 +194,7 @@ describe("Viewer", () => {
 
 			mocks.useMediaProbe.mockReturnValue({ status: "failed" });
 			rerender(
-				<Viewer
-					backgroundUrl={PHOTO.url}
-					candidates={[PHOTO]}
-					onClose={onClose}
-				/>,
+				<Viewer candidates={[PHOTO]} coverUrl={PHOTO.url} onClose={onClose} />,
 			);
 
 			expect(queryCoverImage()).toBeNull();
