@@ -17,8 +17,8 @@ const TAB_ID = 7;
 const LARGE = { type: MEDIA_TYPE.IMAGE, url: LARGE_URL };
 
 const VIEWER_DATA: ViewerData = {
-	backgroundUrl: PHOTO_URL,
 	candidates: [LARGE, PHOTO],
+	coverUrl: PHOTO_URL,
 };
 
 beforeEach(() => {
@@ -53,18 +53,18 @@ describe("prepareViewerData", () => {
 	])("%s", (_, setUp) => {
 		beforeEach(setUp);
 
-		it("returns the image of the menu as the background", async () => {
+		it("returns the image of the menu as the cover", async () => {
 			expect(await prepareViewerData(TAB_ID, FRAME_ID, PHOTO)).toEqual({
-				backgroundUrl: PHOTO_URL,
 				candidates: [PHOTO],
+				coverUrl: PHOTO_URL,
 			});
 		});
 
 		// The poster is known only from the element.
-		it("returns the video of the menu without a background", async () => {
+		it("returns the video of the menu without a cover", async () => {
 			expect(await prepareViewerData(TAB_ID, FRAME_ID, CLIP)).toEqual({
-				backgroundUrl: null,
 				candidates: [CLIP],
+				coverUrl: null,
 			});
 		});
 	});

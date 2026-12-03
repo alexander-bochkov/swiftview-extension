@@ -12,8 +12,8 @@ vi.mock("@/shared/messaging", () => ({ sendMessage: mocks.sendMessage }));
 const TAB_ID = 7;
 
 const VIEWER_DATA: ViewerData = {
-	backgroundUrl: PHOTO_URL,
 	candidates: [PHOTO],
+	coverUrl: PHOTO_URL,
 };
 
 beforeEach(() => {

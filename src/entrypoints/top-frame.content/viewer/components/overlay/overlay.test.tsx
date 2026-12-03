@@ -34,7 +34,7 @@ describe("Overlay", () => {
 
 	const renderOverlay = () =>
 		render(
-			<Overlay backgroundUrl={null} onClose={onClose}>
+			<Overlay coverUrl={null} onClose={onClose}>
 				{({ onRequestClose }) => (
 					<>
 						<button type="button">content</button>
@@ -67,7 +67,7 @@ describe("Overlay", () => {
 				NonNullable<ComponentProps<typeof Overlay>["children"]>
 			>(() => null);
 			render(
-				<Overlay backgroundUrl={null} onClose={onClose}>
+				<Overlay coverUrl={null} onClose={onClose}>
 					{children}
 				</Overlay>,
 			);
@@ -78,9 +78,7 @@ describe("Overlay", () => {
 		});
 
 		it("merges the custom class name with the overlay class", () => {
-			render(
-				<Overlay backgroundUrl={null} className="custom" onClose={onClose} />,
-			);
+			render(<Overlay className="custom" coverUrl={null} onClose={onClose} />);
 
 			expect(getDialog().className).toBe("overlay-class custom");
 		});
@@ -105,13 +103,13 @@ describe("Overlay", () => {
 			screen.queryByRole("presentation", { hidden: true });
 
 		it("renders the cover with the image", () => {
-			render(<Overlay backgroundUrl={IMAGE_URL} onClose={onClose} />);
+			render(<Overlay coverUrl={IMAGE_URL} onClose={onClose} />);
 
 			expect(queryImage()?.getAttribute("src")).toBe(IMAGE_URL);
 		});
 
 		it("stays solid without an image", () => {
-			render(<Overlay backgroundUrl={null} onClose={onClose} />);
+			render(<Overlay coverUrl={null} onClose={onClose} />);
 
 			expect(queryImage()).toBeNull();
 		});

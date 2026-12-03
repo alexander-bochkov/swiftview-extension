@@ -5,13 +5,13 @@ import { useMediaProbe } from "./use-media-probe";
 import { VideoViewer } from "./video-viewer";
 import styles from "./viewer.module.css";
 
-export const Viewer = ({ backgroundUrl, candidates, onClose }: ViewerProps) => {
+export const Viewer = ({ candidates, coverUrl, onClose }: ViewerProps) => {
 	const probe = useMediaProbe(candidates);
 
 	return (
 		<Overlay
-			backgroundUrl={probe.status === "failed" ? null : backgroundUrl}
 			className={styles.viewer}
+			coverUrl={probe.status === "failed" ? null : coverUrl}
 			onClose={onClose}
 		>
 			{({ containerRef, onRequestClose }) => {
