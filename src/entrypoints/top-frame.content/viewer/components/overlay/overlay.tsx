@@ -1,7 +1,7 @@
 import clsx from "clsx/lite";
 import { type ReactNode, type RefObject, useRef } from "react";
 import type { Nullable } from "@/shared/types";
-import { Background } from "./components";
+import { Cover } from "./components";
 import { useCloseTriggers, useOpenClose, useViewportSize } from "./hooks";
 import styles from "./overlay.module.css";
 
@@ -37,7 +37,7 @@ export const Overlay = ({
 			ref={ref}
 			style={{ height, width }}
 		>
-			{backgroundUrl && <Background url={backgroundUrl} />}
+			{backgroundUrl && <Cover url={backgroundUrl} />}
 			{children?.({ containerRef: ref, onRequestClose: requestClose })}
 		</dialog>
 	);

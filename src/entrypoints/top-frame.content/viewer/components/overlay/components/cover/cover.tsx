@@ -1,16 +1,16 @@
 import clsx from "clsx/lite";
 import { useState } from "react";
-import styles from "./background.module.css";
+import styles from "./cover.module.css";
 
-type BackgroundProps = {
+type CoverProps = {
 	url: string;
 };
 
-export const Background = ({ url }: BackgroundProps) => {
+export const Cover = ({ url }: CoverProps) => {
 	const [isLoaded, setIsLoaded] = useState(false);
 
 	return (
-		<div className={clsx(styles.background, isLoaded && styles.loaded)}>
+		<div className={clsx(styles.cover, isLoaded && styles.loaded)}>
 			<img
 				alt=""
 				onLoad={({ currentTarget }) => {
