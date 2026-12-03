@@ -63,8 +63,8 @@ describe("Viewer", () => {
 		);
 	};
 
-	// The background image is decorative, so it has no role of its own.
-	const queryBackgroundImage = () =>
+	// The cover image is decorative, so it has no role of its own.
+	const queryCoverImage = () =>
 		screen.queryByRole("presentation", { hidden: true });
 
 	const getImageViewerProps = (): ImageViewerProps => {
@@ -112,10 +112,10 @@ describe("Viewer", () => {
 			expect(screen.getByText("spinner")).toBeDefined();
 		});
 
-		it("shows the background", () => {
+		it("shows the cover", () => {
 			renderViewer({ status: "loading" }, [PHOTO], PHOTO.url);
 
-			expect(queryBackgroundImage()?.getAttribute("src")).toBe(PHOTO.url);
+			expect(queryCoverImage()?.getAttribute("src")).toBe(PHOTO.url);
 		});
 	});
 
@@ -189,7 +189,7 @@ describe("Viewer", () => {
 			expect(screen.queryByText("spinner")).toBeNull();
 		});
 
-		it("drops the background", () => {
+		it("drops the cover", () => {
 			const { rerender } = renderViewer(
 				{ status: "loading" },
 				[PHOTO],
@@ -205,7 +205,7 @@ describe("Viewer", () => {
 				/>,
 			);
 
-			expect(queryBackgroundImage()).toBeNull();
+			expect(queryCoverImage()).toBeNull();
 		});
 	});
 });
