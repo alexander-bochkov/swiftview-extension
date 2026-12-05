@@ -58,6 +58,13 @@ describe("useImageBox", () => {
 		);
 	});
 
+	it("passes the scale without the flip to the CSS, for the shadow", () => {
+		// The shadow is divided by the scale, so a flipped one must stay positive.
+		const { result } = renderBox({ flip: { x: -1, y: -1 }, scale: 0.5 });
+
+		expect(result.current.style).toMatchObject({ "--scale": 0.5 });
+	});
+
 	it("hides the image until the container size is known", () => {
 		const { result } = renderBox({ containerSize: null });
 
