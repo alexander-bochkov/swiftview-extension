@@ -6,6 +6,10 @@
 	left: 0;
 	/* Focused by the code, for the keys, so without a focus ring. */
 	outline: none;
+	/* Divided by the scale, so the shadow keeps its screen size at any zoom. */
+	box-shadow:
+		0 0 calc(4px / var(--scale)) rgb(255 255 255 / 35%),
+		0 0 calc(32px / var(--scale)) rgb(0 0 0 / 40%);
 	transition: transform 150ms ease-out;
 
 	@media (prefers-reduced-motion: reduce) {

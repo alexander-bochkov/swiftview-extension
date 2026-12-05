@@ -1,5 +1,6 @@
 import {
 	type ComponentProps,
+	type CSSProperties,
 	type RefObject,
 	useLayoutEffect,
 	useRef,
@@ -54,25 +55,28 @@ export const useImageBox = ({
 
 	const translate = selectImageTranslate(store.state);
 
+	const style: CSSProperties & { "--scale": number } = {
+		// The translate is calculated for the layout box in the natural size. An
+		// SVG without its own size, such as one with only a `viewBox`, gets a box
+		// of a different size from the browser, and the transform would scale it
+		// around a different center.
+		...naturalSize,
+		"--scale": scale,
+		// Hidden by `display`, so the image appears fitted without a transition.
+		display: isReady ? undefined : "none",
+		// Each function transforms the coordinate space left to right.
+		// `translate()` must come first, so it moves the image by screen px. After
+		// `scale()`, it would be multiplied by the scale and reversed by a flip.
+		// `scale()` must come before `rotate()`, so the flip happens along the
+		// screen axes, not the rotated image axes.
+		transform: `translate(${translate.x}px, ${translate.y}px) scale(${scaleX}, ${scaleY}) rotate(${rotation}deg)`,
+	};
+
 	return {
 		...dragProps,
 		...zoomProps,
 		ref: boxRef,
-		style: {
-			// The translate is calculated for the layout box in the natural size. An
-			// SVG without its own size, such as one with only a `viewBox`, gets a box
-			// of a different size from the browser, and the transform would scale it
-			// around a different center.
-			...naturalSize,
-			// Hidden by `display`, so the image appears fitted without a transition.
-			display: isReady ? undefined : "none",
-			// Each function transforms the coordinate space left to right.
-			// `translate()` must come first, so it moves the image by screen px. After
-			// `scale()`, it would be multiplied by the scale and reversed by a flip.
-			// `scale()` must come before `rotate()`, so the flip happens along the
-			// screen axes, not the rotated image axes.
-			transform: `translate(${translate.x}px, ${translate.y}px) scale(${scaleX}, ${scaleY}) rotate(${rotation}deg)`,
-		},
+		style,
 		// Focusable from the code only, see above.
 		tabIndex: -1,
 	};
