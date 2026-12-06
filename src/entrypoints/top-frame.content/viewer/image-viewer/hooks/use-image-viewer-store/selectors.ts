@@ -1,10 +1,19 @@
 import type { Point } from "@/shared/types";
-import { ZERO_POINT } from "./constants";
+import { NATURAL_SIZE_SCALE, ZERO_POINT } from "./constants";
 import type { ImageViewerState } from "./types";
-import { getRotatedSize, scaleSize } from "./utils";
+import { getFitScale, getRotatedSize, scaleSize } from "./utils";
 
 export const selectIsReady = ({ containerSize }: ImageViewerState): boolean =>
 	containerSize !== null;
+
+export const selectFitScale = ({
+	containerSize,
+	naturalSize,
+	rotation,
+}: ImageViewerState): number =>
+	containerSize
+		? getFitScale(getRotatedSize(naturalSize, rotation), containerSize)
+		: NATURAL_SIZE_SCALE;
 
 // Returns how far the image must move along one axis for its visible edge to
 // go from where it is to where it should be. Both distances are measured from

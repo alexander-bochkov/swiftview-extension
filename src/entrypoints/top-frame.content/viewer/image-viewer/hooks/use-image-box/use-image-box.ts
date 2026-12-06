@@ -8,6 +8,7 @@ import {
 import type { Nullable } from "@/shared/types";
 import {
 	type ImageViewerStore,
+	selectFitScale,
 	selectImageTranslate,
 	selectIsReady,
 } from "../use-image-viewer-store";
@@ -55,12 +56,13 @@ export const useImageBox = ({
 
 	const translate = selectImageTranslate(store.state);
 
-	const style: CSSProperties & { "--scale": number } = {
+	const style: CSSProperties & { "--fit-scale": number; "--scale": number } = {
 		// The translate is calculated for the layout box in the natural size. An
 		// SVG without its own size, such as one with only a `viewBox`, gets a box
 		// of a different size from the browser, and the transform would scale it
 		// around a different center.
 		...naturalSize,
+		"--fit-scale": selectFitScale(store.state),
 		"--scale": scale,
 		// Hidden by `display`, so the image appears fitted without a transition.
 		display: isReady ? undefined : "none",

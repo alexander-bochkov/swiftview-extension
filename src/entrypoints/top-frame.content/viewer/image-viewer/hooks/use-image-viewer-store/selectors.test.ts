@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { selectImageTranslate, selectIsReady } from "./selectors";
+import {
+	selectFitScale,
+	selectImageTranslate,
+	selectIsReady,
+} from "./selectors";
 import type { ImageViewerState } from "./types";
 
 // An image of 400x200 in a container of 500x100 fits at 50%.
@@ -23,6 +27,27 @@ describe("selectIsReady", () => {
 
 	it("is not ready without the container size", () => {
 		expect(selectIsReady(createState({ containerSize: null }))).toBe(false);
+	});
+});
+
+describe("selectFitScale", () => {
+	it("fits the image into the container", () => {
+		expect(selectFitScale(createState({ scale: 2 }))).toBe(0.5);
+	});
+
+	it("fits the turned image", () => {
+		// Turned to 200x400, so it fits the height of 100 at 25%.
+		expect(selectFitScale(createState({ rotation: 90 }))).toBe(0.25);
+	});
+
+	it("does not enlarge a small image", () => {
+		expect(
+			selectFitScale(createState({ naturalSize: { height: 50, width: 100 } })),
+		).toBe(1);
+	});
+
+	it("is the natural size before the container size is known", () => {
+		expect(selectFitScale(createState({ containerSize: null }))).toBe(1);
 	});
 });
 

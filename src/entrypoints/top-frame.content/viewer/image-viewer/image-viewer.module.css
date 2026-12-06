@@ -16,6 +16,20 @@
 		transition: none;
 	}
 
+	/* A checkerboard behind transparent images. Inset by a screen pixel, or it
+		shows as a hairline at the edges of opaque images. */
+	&::before {
+		/* 8px on the screen when fitted. */
+		--checker: calc(8px / var(--fit-scale));
+		position: absolute;
+		inset: calc(1px / var(--scale));
+		z-index: -1;
+		content: "";
+		background:
+			repeating-conic-gradient(rgb(204 204 204) 0 25%, white 0 50%) 0 0 /
+			calc(2 * var(--checker)) calc(2 * var(--checker));
+	}
+
 	img {
 		display: block;
 		width: 100%;
