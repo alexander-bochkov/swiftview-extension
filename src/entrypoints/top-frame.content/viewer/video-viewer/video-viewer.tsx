@@ -1,14 +1,20 @@
-import { useEffect } from "react";
+import { type RefObject, useEffect } from "react";
 import { videoOptions } from "@/shared/storage";
+import type { Nullable } from "@/shared/types";
 import { ExternalElement, FloatingToolbar, Toolbar } from "../components";
 import styles from "./video-viewer.module.css";
 
 type VideoViewerProps = {
+	containerRef: RefObject<Nullable<HTMLElement>>;
 	onClose: () => void;
 	video: HTMLVideoElement;
 };
 
-export const VideoViewer = ({ onClose, video }: VideoViewerProps) => {
+export const VideoViewer = ({
+	containerRef,
+	onClose,
+	video,
+}: VideoViewerProps) => {
 	useEffect(() => {
 		let shouldApplyOptions = true;
 
@@ -49,7 +55,7 @@ export const VideoViewer = ({ onClose, video }: VideoViewerProps) => {
 	return (
 		<>
 			<Toolbar onClose={onClose} />
-			<FloatingToolbar onExit={onClose} />
+			<FloatingToolbar containerRef={containerRef} onExit={onClose} />
 			<ExternalElement className={styles.box} element={video} />
 		</>
 	);

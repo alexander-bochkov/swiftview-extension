@@ -88,9 +88,10 @@ describe("ImageViewer", () => {
 		return box;
 	};
 
-	// In a container, as the wheel is listened to on it.
+	// In a container, as the wheel and the right-click are listened to on it.
+	const containerRef = createRef<HTMLDivElement>();
+
 	const renderViewer = (size = IMAGE) => {
-		const containerRef = createRef<HTMLDivElement>();
 		const image = createImage(size);
 
 		render(
@@ -115,13 +116,33 @@ describe("ImageViewer", () => {
 		return rendered;
 	};
 
-	const getToolNames = () =>
-		screen.getAllByRole("button").map((button) => button.textContent);
+	// The tools are in the toolbar, which opens on a right-click. Closed after
+	// use, as a press on the image would only close it.
+	const withToolbar = async <T,>(use: () => T | Promise<T>): Promise<T> => {
+		const container = containerRef.current;
+		if (!container) throw new Error("The viewer is not rendered");
 
-	const clickButton = async (name: string) => {
-		const user = userEvent.setup();
-		await user.click(screen.getByRole("button", { name }));
+		fireEvent.contextMenu(container);
+		const result = await use();
+		fireEvent.keyDown(container, { code: "Escape" });
+
+		return result;
 	};
+
+	const getToolNames = () =>
+		withToolbar(() =>
+			screen.getAllByRole("button").map((button) => button.textContent),
+		);
+
+	const clickButton = (name: string) =>
+		withToolbar(() =>
+			userEvent.setup().click(screen.getByRole("button", { name })),
+		);
+
+	const getZoom = () =>
+		withToolbar(
+			() => screen.getByRole("button", { name: /^Zoom / }).textContent,
+		);
 
 	it("shows the image it is given", () => {
 		const { image } = renderViewer();
@@ -130,10 +151,10 @@ describe("ImageViewer", () => {
 	});
 
 	describe("before the container size is known", () => {
-		it("hides the image and the tools", () => {
+		it("hides the image and the tools", async () => {
 			const { box } = renderViewer();
 
-			expect(getToolNames()).toEqual(["x-mark", "Exit"]);
+			expect(await getToolNames()).toEqual(["x-mark", "Exit"]);
 			expect(box.style.display).toBe("none");
 		});
 
@@ -146,10 +167,10 @@ describe("ImageViewer", () => {
 	});
 
 	describe("once the container size is known", () => {
-		it("shows the fitted image and the tools", () => {
+		it("shows the fitted image and the tools", async () => {
 			const { box } = renderReadyViewer();
 
-			expect(getToolNames()).toEqual([
+			expect(await getToolNames()).toEqual([
 				"x-mark",
 				"rotate-counterclockwise",
 				"rotate-clockwise",
@@ -166,10 +187,10 @@ describe("ImageViewer", () => {
 			});
 		});
 
-		it("shows the zoom of the fitted image", () => {
+		it("shows the zoom of the fitted image", async () => {
 			renderReadyViewer();
 
-			expect(screen.getByText("50%")).toBeDefined();
+			expect(await getZoom()).toBe("50%");
 		});
 
 		it("focuses the image for the keys of the viewer", () => {
@@ -356,12 +377,12 @@ describe("ImageViewer", () => {
 			await user.click(image);
 			fireEvent.wheel(image, { deltaY: -1000 });
 
-			expect(screen.getByText("50%")).toBeDefined();
+			expect(await getZoom()).toBe("50%");
 
 			await act(async () => resolve({} as Animation));
 			await user.click(image);
 
-			expect(screen.getByText("100%")).toBeDefined();
+			expect(await getZoom()).toBe("100%");
 		});
 
 		it("toggles the zoom on the zoom button around the center", async () => {
@@ -376,7 +397,7 @@ describe("ImageViewer", () => {
 				scale: [1, 1],
 				translate: [50, -50],
 			});
-			expect(screen.getByText("100%")).toBeDefined();
+			expect(await getZoom()).toBe("100%");
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
@@ -408,7 +429,7 @@ describe("ImageViewer", () => {
 			await user.click(image);
 
 			expect(getTransform(box).scale).toEqual([1, 1]);
-			expect(screen.getByText("100%")).toBeDefined();
+			expect(await getZoom()).toBe("100%");
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
@@ -426,13 +447,13 @@ describe("ImageViewer", () => {
 			await user.click(image);
 			await user.click(image);
 
-			expect(screen.getByText("50%")).toBeDefined();
+			expect(await getZoom()).toBe("50%");
 
 			await user.click(image);
 			fireEvent.wheel(image, { deltaY: 100 });
 
 			// 100% / e^(100 * 0.001).
-			expect(screen.getByText("90%")).toBeDefined();
+			expect(await getZoom()).toBe("90%");
 
 			await clickButton("Flip horizontally");
 
@@ -450,7 +471,9 @@ describe("ImageViewer", () => {
 		it("asks to close on the close button", async () => {
 			renderReadyViewer();
 
-			await clickButton("x-mark");
+			await userEvent
+				.setup()
+				.click(screen.getByRole("button", { name: "x-mark" }));
 
 			expect(onClose).toHaveBeenCalledOnce();
 		});
@@ -458,7 +481,9 @@ describe("ImageViewer", () => {
 		it("asks to close before the container size is known", async () => {
 			renderViewer();
 
-			await clickButton("x-mark");
+			await userEvent
+				.setup()
+				.click(screen.getByRole("button", { name: "x-mark" }));
 
 			expect(onClose).toHaveBeenCalledOnce();
 		});

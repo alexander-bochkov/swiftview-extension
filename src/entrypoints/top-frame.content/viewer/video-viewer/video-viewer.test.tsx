@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { videoOptions } from "@/shared/storage";
 import type { VideoOptions } from "@/shared/types";
@@ -25,9 +26,20 @@ describe("VideoViewer", () => {
 		// jsdom doesn't play a video.
 		const play = vi.spyOn(video, "play").mockResolvedValue();
 
-		const { unmount } = render(<VideoViewer onClose={onClose} video={video} />);
+		const containerRef = createRef<HTMLDivElement>();
 
-		return { focus, play, unmount, video };
+		// In a container, as the right-click is listened to on it.
+		const { unmount } = render(
+			<div ref={containerRef}>
+				<VideoViewer
+					containerRef={containerRef}
+					onClose={onClose}
+					video={video}
+				/>
+			</div>,
+		);
+
+		return { containerRef, focus, play, unmount, video };
 	};
 
 	const saveOptions = (options: Partial<VideoOptions>) =>
@@ -167,7 +179,9 @@ describe("VideoViewer", () => {
 	});
 
 	it("shows only the close and Exit buttons", () => {
-		renderViewer();
+		const { containerRef } = renderViewer();
+
+		fireEvent.contextMenu(containerRef.current as HTMLDivElement);
 
 		expect(
 			screen.getAllByRole("button").map((button) => button.textContent),

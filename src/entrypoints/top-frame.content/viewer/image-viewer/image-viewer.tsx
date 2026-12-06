@@ -45,7 +45,7 @@ export const ImageViewer = ({
 	return (
 		<>
 			<Toolbar onClose={onClose} />
-			<FloatingToolbar onExit={onClose}>
+			<FloatingToolbar containerRef={containerRef} onExit={onClose}>
 				{isReady && (
 					<ImageTools
 						onFlip={(direction) =>
