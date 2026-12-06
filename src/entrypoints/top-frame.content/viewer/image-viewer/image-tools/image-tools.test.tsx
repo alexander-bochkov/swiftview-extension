@@ -3,12 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ImageTools } from "./image-tools";
 
-// The buttons contain only an icon, so render its name to make them queryable.
-vi.mock("../../components/icon", async (importOriginal) => ({
-	...(await importOriginal<typeof import("../../components/icon")>()),
-	Icon: ({ name }: { name: string }) => name,
-}));
-
 describe("ImageTools", () => {
 	const onFlip = vi.fn();
 	const onRotate = vi.fn();
@@ -35,31 +29,21 @@ describe("ImageTools", () => {
 		renderTools();
 
 		expect(
-			screen.getAllByRole("button").map((button) => button.textContent),
+			screen
+				.getAllByRole("button")
+				.map((button) => button.getAttribute("aria-label")),
 		).toEqual([
-			"rotate-clockwise",
-			"rotate-counterclockwise",
-			"flip-horizontal",
-			"flip-vertical",
-			"100%",
+			"Counterclockwise",
+			"Clockwise",
+			"Flip horizontally",
+			"Flip vertically",
+			"Zoom 100%. Fit or 100%",
 		]);
 	});
 
 	it.each([
-		["rotate-clockwise", "Rotate right"],
-		["rotate-counterclockwise", "Rotate left"],
-		["flip-horizontal", "Flip horizontally"],
-		["flip-vertical", "Flip vertically"],
-		["100%", "Fit or 100%"],
-	])("names the %s button in its tooltip", (name, title) => {
-		renderTools();
-
-		expect(screen.getByRole("button", { name }).title).toBe(title);
-	});
-
-	it.each([
-		["rotate-clockwise", "right"],
-		["rotate-counterclockwise", "left"],
+		["Clockwise", "right"],
+		["Counterclockwise", "left"],
 	])("rotates on the %s button", async (name, direction) => {
 		await clickButton(name);
 
@@ -67,8 +51,8 @@ describe("ImageTools", () => {
 	});
 
 	it.each([
-		["flip-horizontal", "horizontal"],
-		["flip-vertical", "vertical"],
+		["Flip horizontally", "horizontal"],
+		["Flip vertically", "vertical"],
 	])("flips on the %s button", async (name, direction) => {
 		await clickButton(name);
 
@@ -87,7 +71,7 @@ describe("ImageTools", () => {
 		});
 
 		it("toggles the zoom on the zoom button", async () => {
-			await clickButton("100%");
+			await clickButton("Zoom 100%. Fit or 100%");
 
 			expect(onToggleZoom).toHaveBeenCalledOnce();
 		});

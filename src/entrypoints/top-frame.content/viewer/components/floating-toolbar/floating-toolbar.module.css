@@ -1,0 +1,60 @@
+.bar {
+	position: absolute;
+	z-index: 1;
+	box-sizing: border-box;
+	display: flex;
+	gap: 2px;
+	align-items: center;
+	height: 46px;
+	padding: 4px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: normal;
+	color: white;
+	background-color: rgb(128 128 128 / 50%);
+	border: 1px solid rgb(202 202 202 / 50%);
+	border-radius: 10px;
+	box-shadow: 0 0 8px rgb(0 0 0 / 25%);
+	backdrop-filter: blur(75px);
+	transition: opacity 120ms ease-out;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+
+	@starting-style {
+		opacity: 0;
+	}
+}
+
+.grip {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 36px;
+	color: rgb(255 255 255 / 70%);
+
+	svg {
+		width: 10px;
+		height: 17px;
+	}
+}
+
+/* The only colored control. */
+.exit {
+	width: auto;
+	padding: 0 12px;
+	background-color: #dc2626;
+
+	@media (hover: hover) {
+		&:hover {
+			background-color: #b91c1c;
+		}
+	}
+
+	&:active {
+		background-color: #991b1b;
+	}
+}

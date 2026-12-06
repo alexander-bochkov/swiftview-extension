@@ -133,7 +133,7 @@ describe("ImageViewer", () => {
 		it("hides the image and the tools", () => {
 			const { box } = renderViewer();
 
-			expect(getToolNames()).toEqual(["x-mark"]);
+			expect(getToolNames()).toEqual(["x-mark", "Exit"]);
 			expect(box.style.display).toBe("none");
 		});
 
@@ -151,11 +151,12 @@ describe("ImageViewer", () => {
 
 			expect(getToolNames()).toEqual([
 				"x-mark",
-				"rotate-clockwise",
 				"rotate-counterclockwise",
+				"rotate-clockwise",
 				"flip-horizontal",
 				"flip-vertical",
 				"50%",
+				"Exit",
 			]);
 			expect(box.style.display).toBe("");
 			expect(getTransform(box)).toEqual({
@@ -195,7 +196,7 @@ describe("ImageViewer", () => {
 		it("rotates the image and fits it by its rotated size", async () => {
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-clockwise");
+			await clickButton("Clockwise");
 
 			// Turned a quarter, the image is 200x400 on screen and fits at 25%.
 			expect(getTransform(box)).toEqual({
@@ -213,7 +214,7 @@ describe("ImageViewer", () => {
 			const { box, image } = renderReadyViewer();
 
 			await userEvent.setup().click(image);
-			await clickButton("rotate-clockwise");
+			await clickButton("Clockwise");
 
 			expect(getTransform(box)).toEqual({
 				rotation: 0,
@@ -237,13 +238,13 @@ describe("ImageViewer", () => {
 			]);
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-clockwise");
-			await clickButton("flip-horizontal");
+			await clickButton("Clockwise");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box).scale).toEqual([0.25, 0.25]);
 
 			await act(async () => resolve({} as Animation));
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box).scale).toEqual([-0.25, 0.25]);
 		});
@@ -255,9 +256,9 @@ describe("ImageViewer", () => {
 			]);
 			const { box } = renderReadyViewer();
 
-			await clickButton("flip-horizontal");
-			await clickButton("flip-vertical");
-			await clickButton("rotate-clockwise");
+			await clickButton("Flip horizontally");
+			await clickButton("Flip vertically");
+			await clickButton("Clockwise");
 
 			expect(getTransform(box)).toMatchObject({
 				rotation: 0,
@@ -265,7 +266,7 @@ describe("ImageViewer", () => {
 			});
 
 			await act(async () => resolve({} as Animation));
-			await clickButton("flip-vertical");
+			await clickButton("Flip vertically");
 
 			expect(getTransform(box).scale).toEqual([-0.5, -0.5]);
 		});
@@ -289,8 +290,8 @@ describe("ImageViewer", () => {
 			const { box, image } = renderReadyViewer();
 
 			await userEvent.setup().click(image);
-			await clickButton("rotate-clockwise");
-			await clickButton("flip-horizontal");
+			await clickButton("Clockwise");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box)).toMatchObject({
 				rotation: 0,
@@ -298,7 +299,7 @@ describe("ImageViewer", () => {
 			});
 
 			await act(async () => fit.resolve({} as Animation));
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box)).toMatchObject({
 				rotation: 90,
@@ -306,7 +307,7 @@ describe("ImageViewer", () => {
 			});
 
 			await act(async () => turn.resolve({} as Animation));
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box).scale).toEqual([-0.25, 0.25]);
 		});
@@ -329,16 +330,16 @@ describe("ImageViewer", () => {
 				]);
 			const { box } = renderReadyViewer();
 
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 			resize({ height: 200, width: 500 });
 			// The new transform replaces the transition of the flip.
 			await act(async () => flip.reject(new DOMException("", "AbortError")));
-			await clickButton("flip-vertical");
+			await clickButton("Flip vertically");
 
 			expect(getTransform(box).scale).toEqual([-1, 1]);
 
 			await act(async () => fit.resolve({} as Animation));
-			await clickButton("flip-vertical");
+			await clickButton("Flip vertically");
 
 			expect(getTransform(box).scale).toEqual([-1, -1]);
 		});
@@ -351,7 +352,7 @@ describe("ImageViewer", () => {
 			const user = userEvent.setup();
 			const { image } = renderReadyViewer();
 
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 			await user.click(image);
 			fireEvent.wheel(image, { deltaY: -1000 });
 
@@ -366,7 +367,7 @@ describe("ImageViewer", () => {
 		it("toggles the zoom on the zoom button around the center", async () => {
 			const { box } = renderReadyViewer();
 
-			await clickButton("50%");
+			await clickButton("Zoom 50%. Fit or 100%");
 
 			// At 100% the image is 400x200 in the container of 500x100. It stays
 			// centered, as it did when fitted.
@@ -382,14 +383,14 @@ describe("ImageViewer", () => {
 		it("rotates the image left", async () => {
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-counterclockwise");
+			await clickButton("Counterclockwise");
 
 			expect(getTransform(box).rotation).toBe(-90);
 		});
 
 		it.each([
-			["flip-horizontal", [-0.5, 0.5]],
-			["flip-vertical", [0.5, -0.5]],
+			["Flip horizontally", [-0.5, 0.5]],
+			["Flip vertically", [0.5, -0.5]],
 		])("mirrors the image on %s", async (name, scale) => {
 			const { box } = renderReadyViewer();
 
@@ -433,7 +434,7 @@ describe("ImageViewer", () => {
 			// 100% / e^(100 * 0.001).
 			expect(screen.getByText("90%")).toBeDefined();
 
-			await clickButton("flip-horizontal");
+			await clickButton("Flip horizontally");
 
 			expect(getTransform(box).scale[0]).toBeLessThan(0);
 		});
