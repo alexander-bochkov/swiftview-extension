@@ -65,6 +65,13 @@ describe("useImageBox", () => {
 		expect(result.current.style).toMatchObject({ "--scale": 0.5 });
 	});
 
+	it("passes the fit scale to the CSS, for the checkerboard", () => {
+		// The image of 400x200 fits the container of 500x100 at 50%.
+		const { result } = renderBox({ scale: 2 });
+
+		expect(result.current.style).toMatchObject({ "--fit-scale": 0.5 });
+	});
+
 	it("hides the image until the container size is known", () => {
 		const { result } = renderBox({ containerSize: null });
 
