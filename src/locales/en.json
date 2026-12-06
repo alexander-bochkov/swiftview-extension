@@ -25,7 +25,6 @@
 	"viewer": {
 		"load_error": "Couldn't open the image or video",
 		"toolbar": {
-			"close": "Close",
 			"exit": "Exit",
 			"exit_tooltip": "Exit SwiftView",
 			"flip_horizontal": "Flip horizontally",
@@ -33,8 +32,6 @@
 			"label": "Viewer tools",
 			"rotate_clockwise": "Clockwise",
 			"rotate_counterclockwise": "Counterclockwise",
-			"rotate_left": "Rotate left",
-			"rotate_right": "Rotate right",
 			"toggle_zoom": "Fit or 100%",
 			"zoom": "Zoom"
 		}

@@ -6,7 +6,6 @@ import NoSymbol from "./icons/no-symbol.svg?react";
 import RotateClockwise from "./icons/rotate-clockwise.svg?react";
 import RotateCounterclockwise from "./icons/rotate-counterclockwise.svg?react";
 import Spinner from "./icons/spinner.svg?react";
-import XMark from "./icons/x-mark.svg?react";
 
 const ICONS = {
 	"flip-horizontal": FlipHorizontal,
@@ -16,7 +15,6 @@ const ICONS = {
 	"rotate-clockwise": RotateClockwise,
 	"rotate-counterclockwise": RotateCounterclockwise,
 	spinner: Spinner,
-	"x-mark": XMark,
 };
 
 export type IconName = keyof typeof ICONS;

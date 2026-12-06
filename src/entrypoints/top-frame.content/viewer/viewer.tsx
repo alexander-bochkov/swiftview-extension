@@ -1,5 +1,5 @@
 import type { ViewerProps } from "../types";
-import { LoadError, Loader, Overlay, Toolbar } from "./components";
+import { FloatingToolbar, LoadError, Loader, Overlay } from "./components";
 import { ImageViewer } from "./image-viewer";
 import { useMediaProbe } from "./use-media-probe";
 import { VideoViewer } from "./video-viewer";
@@ -33,7 +33,10 @@ export const Viewer = ({ candidates, coverUrl, onClose }: ViewerProps) => {
 
 				return (
 					<>
-						<Toolbar onClose={onRequestClose} />
+						<FloatingToolbar
+							containerRef={containerRef}
+							onExit={onRequestClose}
+						/>
 						{probe.status === "loading" ? <Loader /> : <LoadError />}
 					</>
 				);

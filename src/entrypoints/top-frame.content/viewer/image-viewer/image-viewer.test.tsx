@@ -154,7 +154,7 @@ describe("ImageViewer", () => {
 		it("hides the image and the tools", async () => {
 			const { box } = renderViewer();
 
-			expect(await getToolNames()).toEqual(["x-mark", "Exit"]);
+			expect(await getToolNames()).toEqual(["Exit"]);
 			expect(box.style.display).toBe("none");
 		});
 
@@ -171,7 +171,6 @@ describe("ImageViewer", () => {
 			const { box } = renderReadyViewer();
 
 			expect(await getToolNames()).toEqual([
-				"x-mark",
 				"rotate-counterclockwise",
 				"rotate-clockwise",
 				"flip-horizontal",
@@ -468,12 +467,10 @@ describe("ImageViewer", () => {
 	});
 
 	describe("closing", () => {
-		it("asks to close on the close button", async () => {
+		it("asks to close on Exit", async () => {
 			renderReadyViewer();
 
-			await userEvent
-				.setup()
-				.click(screen.getByRole("button", { name: "x-mark" }));
+			await clickButton("Exit SwiftView");
 
 			expect(onClose).toHaveBeenCalledOnce();
 		});
@@ -481,9 +478,7 @@ describe("ImageViewer", () => {
 		it("asks to close before the container size is known", async () => {
 			renderViewer();
 
-			await userEvent
-				.setup()
-				.click(screen.getByRole("button", { name: "x-mark" }));
+			await clickButton("Exit SwiftView");
 
 			expect(onClose).toHaveBeenCalledOnce();
 		});
