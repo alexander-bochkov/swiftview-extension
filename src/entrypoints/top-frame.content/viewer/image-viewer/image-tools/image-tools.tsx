@@ -29,13 +29,13 @@ export const ImageTools = ({
 			onClick={() => onRotate("right")}
 			title={i18n.t("viewer.toolbar.rotate_right")}
 		>
-			<Icon name="rotate-right" />
+			<Icon name="rotate-clockwise" />
 		</Button>
 		<Button
 			onClick={() => onRotate("left")}
 			title={i18n.t("viewer.toolbar.rotate_left")}
 		>
-			<Icon name="rotate-left" />
+			<Icon name="rotate-counterclockwise" />
 		</Button>
 		<Button
 			onClick={() => onFlip("horizontal")}
