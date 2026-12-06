@@ -23,7 +23,11 @@ export const Viewer = ({ candidates, coverUrl, onClose }: ViewerProps) => {
 							onClose={onRequestClose}
 						/>
 					) : (
-						<VideoViewer onClose={onRequestClose} video={probe.element} />
+						<VideoViewer
+							containerRef={containerRef}
+							onClose={onRequestClose}
+							video={probe.element}
+						/>
 					);
 				}
 
