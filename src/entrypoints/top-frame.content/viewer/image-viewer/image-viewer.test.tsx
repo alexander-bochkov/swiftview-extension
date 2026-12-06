@@ -400,6 +400,19 @@ describe("ImageViewer", () => {
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
+		it("names what the zoom button does in its tooltip", async () => {
+			renderReadyViewer();
+
+			const tooltip = await withToolbar(() => {
+				fireEvent.pointerEnter(
+					screen.getByRole("button", { name: "Zoom 50%. Fit or 100%" }),
+				);
+				return screen.getByText("Fit or 100%");
+			});
+
+			expect(tooltip).toBeDefined();
+		});
+
 		it("rotates the image left", async () => {
 			const { box } = renderReadyViewer();
 
@@ -430,6 +443,31 @@ describe("ImageViewer", () => {
 			expect(getTransform(box).scale).toEqual([1, 1]);
 			expect(await getZoom()).toBe("100%");
 			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it("only closes the open toolbar on a click", async () => {
+			const user = userEvent.setup();
+			const { box, image } = renderReadyViewer();
+			fireEvent.contextMenu(image);
+
+			await user.click(image);
+
+			expect(screen.queryByRole("toolbar")).toBeNull();
+			expect(getTransform(box).scale).toEqual([0.5, 0.5]);
+		});
+
+		it("doesn't move with a drag that closes the open toolbar", async () => {
+			const user = userEvent.setup();
+			const { box, image } = renderReadyViewer();
+			fireEvent.contextMenu(image);
+
+			await user.pointer([
+				{ coords: { x: 0, y: 0 }, keys: "[MouseLeft>]", target: image },
+				{ coords: { x: 50, y: 0 }, target: image },
+				{ keys: "[/MouseLeft]" },
+			]);
+
+			expect(getTransform(box).translate).toEqual([50, -50]);
 		});
 
 		it("doesn't block anything while its transitions run", async () => {
