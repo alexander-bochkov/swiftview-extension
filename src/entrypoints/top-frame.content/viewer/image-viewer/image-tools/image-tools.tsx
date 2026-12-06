@@ -1,4 +1,4 @@
-import { Button, Icon } from "../../components";
+import { Icon, ToolbarButton, ToolbarSeparator } from "../../components";
 import type { FlipDirection, RotateDirection } from "../types";
 import styles from "./image-tools.module.css";
 
@@ -23,38 +23,45 @@ export const ImageTools = ({
 	onRotate,
 	onToggleZoom,
 	scale,
-}: ImageToolsProps) => (
-	<>
-		<Button
-			onClick={() => onRotate("right")}
-			title={i18n.t("viewer.toolbar.rotate_right")}
-		>
-			<Icon name="rotate-clockwise" />
-		</Button>
-		<Button
-			onClick={() => onRotate("left")}
-			title={i18n.t("viewer.toolbar.rotate_left")}
-		>
-			<Icon name="rotate-counterclockwise" />
-		</Button>
-		<Button
-			onClick={() => onFlip("horizontal")}
-			title={i18n.t("viewer.toolbar.flip_horizontal")}
-		>
-			<Icon name="flip-horizontal" />
-		</Button>
-		<Button
-			onClick={() => onFlip("vertical")}
-			title={i18n.t("viewer.toolbar.flip_vertical")}
-		>
-			<Icon name="flip-vertical" />
-		</Button>
-		<Button
-			className={styles.zoom}
-			onClick={onToggleZoom}
-			title={i18n.t("viewer.toolbar.toggle_zoom")}
-		>
-			{formatZoom(scale)}
-		</Button>
-	</>
-);
+}: ImageToolsProps) => {
+	const zoom = formatZoom(scale);
+	const toggleZoom = i18n.t("viewer.toolbar.toggle_zoom");
+
+	return (
+		<>
+			<ToolbarButton
+				label={i18n.t("viewer.toolbar.rotate_counterclockwise")}
+				onClick={() => onRotate("left")}
+			>
+				<Icon name="rotate-counterclockwise" />
+			</ToolbarButton>
+			<ToolbarButton
+				label={i18n.t("viewer.toolbar.rotate_clockwise")}
+				onClick={() => onRotate("right")}
+			>
+				<Icon name="rotate-clockwise" />
+			</ToolbarButton>
+			<ToolbarButton
+				label={i18n.t("viewer.toolbar.flip_horizontal")}
+				onClick={() => onFlip("horizontal")}
+			>
+				<Icon name="flip-horizontal" />
+			</ToolbarButton>
+			<ToolbarButton
+				label={i18n.t("viewer.toolbar.flip_vertical")}
+				onClick={() => onFlip("vertical")}
+			>
+				<Icon name="flip-vertical" />
+			</ToolbarButton>
+			<ToolbarSeparator />
+			<ToolbarButton
+				className={styles.zoom}
+				label={`${i18n.t("viewer.toolbar.zoom")} ${zoom}. ${toggleZoom}`}
+				onClick={onToggleZoom}
+				tooltip={toggleZoom}
+			>
+				{zoom}
+			</ToolbarButton>
+		</>
+	);
+};

@@ -35,7 +35,8 @@
 			"rotate_counterclockwise": "Counterclockwise",
 			"rotate_left": "Rotate left",
 			"rotate_right": "Rotate right",
-			"toggle_zoom": "Fit or 100%"
+			"toggle_zoom": "Fit or 100%",
+			"zoom": "Zoom"
 		}
 	}
 }

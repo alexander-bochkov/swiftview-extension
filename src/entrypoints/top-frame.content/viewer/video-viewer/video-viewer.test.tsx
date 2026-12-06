@@ -166,12 +166,12 @@ describe("VideoViewer", () => {
 		expect(focus).not.toHaveBeenCalled();
 	});
 
-	it("shows only the close button", () => {
+	it("shows only the close and Exit buttons", () => {
 		renderViewer();
 
 		expect(
 			screen.getAllByRole("button").map((button) => button.textContent),
-		).toEqual(["x-mark"]);
+		).toEqual(["x-mark", "Exit"]);
 	});
 
 	it("asks to close on the close button", async () => {

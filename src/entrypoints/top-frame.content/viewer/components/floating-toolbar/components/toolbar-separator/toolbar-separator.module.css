@@ -1,0 +1,8 @@
+.separator {
+	flex-shrink: 0;
+	width: 1px;
+	height: 20px;
+	margin: 0 3px;
+	background-color: rgb(202 202 202 / 50%);
+	border: none;
+}

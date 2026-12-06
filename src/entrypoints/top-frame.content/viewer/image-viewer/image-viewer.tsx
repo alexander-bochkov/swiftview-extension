@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect } from "react";
 import type { Nullable, Point } from "@/shared/types";
-import { ExternalElement, Toolbar } from "../components";
+import { ExternalElement, FloatingToolbar, Toolbar } from "../components";
 import {
 	selectIsReady,
 	useContainerResize,
@@ -44,28 +44,26 @@ export const ImageViewer = ({
 
 	return (
 		<>
-			<Toolbar
-				onClose={onClose}
-				tools={
-					isReady && (
-						<ImageTools
-							onFlip={(direction) =>
-								store.dispatch({ payload: direction, type: "FLIP" })
-							}
-							onRotate={(direction) =>
-								store.dispatch({ payload: direction, type: "ROTATE" })
-							}
-							onToggleZoom={() =>
-								store.dispatch({
-									payload: CONTAINER_CENTER,
-									type: "TOGGLE_ZOOM",
-								})
-							}
-							scale={scale}
-						/>
-					)
-				}
-			/>
+			<Toolbar onClose={onClose} />
+			<FloatingToolbar onExit={onClose}>
+				{isReady && (
+					<ImageTools
+						onFlip={(direction) =>
+							store.dispatch({ payload: direction, type: "FLIP" })
+						}
+						onRotate={(direction) =>
+							store.dispatch({ payload: direction, type: "ROTATE" })
+						}
+						onToggleZoom={() =>
+							store.dispatch({
+								payload: CONTAINER_CENTER,
+								type: "TOGGLE_ZOOM",
+							})
+						}
+						scale={scale}
+					/>
+				)}
+			</FloatingToolbar>
 			<ExternalElement {...boxProps} className={styles.box} element={image} />
 		</>
 	);
