@@ -1,8 +1,8 @@
 import { type ReactNode, type RefObject, useMemo, useState } from "react";
 import type { Nullable, Point } from "@/shared/types";
-import { Icon } from "../../../icon";
 import { usePlacement } from "../../hooks";
 import { TooltipContext } from "../../tooltip-context";
+import { Grip } from "../grip";
 import { ToolbarButton } from "../toolbar-button";
 import { ToolbarSeparator } from "../toolbar-separator";
 import { Tooltip } from "../tooltip";
@@ -43,9 +43,7 @@ export const Bar = ({ children, onExit, point, ref }: BarProps) => {
 				ref={ref}
 				role="toolbar"
 			>
-				<span aria-hidden="true" className={styles.grip}>
-					<Icon name="grip" />
-				</span>
+				<Grip barRef={ref} />
 				{children}
 				{children && <ToolbarSeparator />}
 				<ToolbarButton
