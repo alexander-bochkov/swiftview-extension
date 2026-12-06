@@ -1,7 +1,7 @@
 import { type RefObject, useEffect } from "react";
 import { videoOptions } from "@/shared/storage";
 import type { Nullable } from "@/shared/types";
-import { ExternalElement, FloatingToolbar, Toolbar } from "../components";
+import { ExternalElement, FloatingToolbar } from "../components";
 import styles from "./video-viewer.module.css";
 
 type VideoViewerProps = {
@@ -54,7 +54,6 @@ export const VideoViewer = ({
 
 	return (
 		<>
-			<Toolbar onClose={onClose} />
 			<FloatingToolbar containerRef={containerRef} onExit={onClose} />
 			<ExternalElement className={styles.box} element={video} />
 		</>

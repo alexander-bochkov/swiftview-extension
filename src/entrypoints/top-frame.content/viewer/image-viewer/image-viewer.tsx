@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect } from "react";
 import type { Nullable, Point } from "@/shared/types";
-import { ExternalElement, FloatingToolbar, Toolbar } from "../components";
+import { ExternalElement, FloatingToolbar } from "../components";
 import {
 	selectIsReady,
 	useContainerResize,
@@ -44,7 +44,6 @@ export const ImageViewer = ({
 
 	return (
 		<>
-			<Toolbar onClose={onClose} />
 			<FloatingToolbar containerRef={containerRef} onExit={onClose}>
 				{isReady && (
 					<ImageTools

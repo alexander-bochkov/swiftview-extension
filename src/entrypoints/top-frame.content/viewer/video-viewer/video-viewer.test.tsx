@@ -6,12 +6,6 @@ import { videoOptions } from "@/shared/storage";
 import type { VideoOptions } from "@/shared/types";
 import { VideoViewer } from "./video-viewer";
 
-// The buttons contain only an icon, so render its name to make them queryable.
-vi.mock("../components/icon", async (importOriginal) => ({
-	...(await importOriginal<typeof import("../components/icon")>()),
-	Icon: ({ name }: { name: string }) => name,
-}));
-
 describe("VideoViewer", () => {
 	const onClose = vi.fn();
 
@@ -178,21 +172,22 @@ describe("VideoViewer", () => {
 		expect(focus).not.toHaveBeenCalled();
 	});
 
-	it("shows only the close and Exit buttons", () => {
+	it("shows only Exit in the toolbar", () => {
 		const { containerRef } = renderViewer();
 
 		fireEvent.contextMenu(containerRef.current as HTMLDivElement);
 
 		expect(
 			screen.getAllByRole("button").map((button) => button.textContent),
-		).toEqual(["x-mark", "Exit"]);
+		).toEqual(["Exit"]);
 	});
 
-	it("asks to close on the close button", async () => {
+	it("asks to close on Exit", async () => {
 		const user = userEvent.setup();
-		renderViewer();
+		const { containerRef } = renderViewer();
 
-		await user.click(screen.getByRole("button", { name: "x-mark" }));
+		fireEvent.contextMenu(containerRef.current as HTMLDivElement);
+		await user.click(screen.getByRole("button", { name: "Exit SwiftView" }));
 
 		expect(onClose).toHaveBeenCalledOnce();
 	});

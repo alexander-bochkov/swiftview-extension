@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CLIP, PHOTO } from "@/shared/test-fixtures";
@@ -77,6 +83,14 @@ describe("Viewer", () => {
 		return props;
 	};
 
+	// The toolbar opens on a right-click in the overlay.
+	const openToolbar = () => {
+		const dialog = document.querySelector("dialog");
+		if (!dialog) throw new Error("The overlay is not rendered");
+
+		fireEvent.contextMenu(dialog);
+	};
+
 	const getButtonNames = () =>
 		screen.getAllByRole("button").map((button) => button.textContent);
 
@@ -86,17 +100,20 @@ describe("Viewer", () => {
 		expect(mocks.useMediaProbe).toHaveBeenCalledWith([CLIP, PHOTO]);
 	});
 
-	it("shows only the close button", () => {
+	it("shows only Exit in the toolbar", () => {
 		renderViewer({ status: "loading" });
 
-		expect(getButtonNames()).toEqual(["x-mark"]);
+		openToolbar();
+
+		expect(getButtonNames()).toEqual(["Exit"]);
 	});
 
-	it("closes on the close button", async () => {
+	it("closes on Exit", async () => {
 		const user = userEvent.setup();
 		renderViewer({ status: "loading" });
 
-		await user.click(screen.getByRole("button", { name: "x-mark" }));
+		openToolbar();
+		await user.click(screen.getByRole("button", { name: "Exit SwiftView" }));
 
 		await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
 	});
@@ -128,11 +145,13 @@ describe("Viewer", () => {
 			);
 		});
 
-		it("shows neither the loader nor its own close button", () => {
+		it("shows neither the loader nor its own toolbar", () => {
 			renderViewer({ element: image, status: "loaded" });
 
+			openToolbar();
+
 			expect(screen.queryByText("spinner")).toBeNull();
-			expect(screen.queryByRole("button")).toBeNull();
+			expect(screen.queryByRole("toolbar")).toBeNull();
 		});
 
 		it("closes when the image viewer asks to", async () => {
@@ -154,11 +173,13 @@ describe("Viewer", () => {
 			expect(getVideoViewerProps()).toMatchObject({ video });
 		});
 
-		it("shows neither the loader nor its own close button", () => {
+		it("shows neither the loader nor its own toolbar", () => {
 			renderViewer({ element: video, status: "loaded" });
 
+			openToolbar();
+
 			expect(screen.queryByText("spinner")).toBeNull();
-			expect(screen.queryByRole("button")).toBeNull();
+			expect(screen.queryByRole("toolbar")).toBeNull();
 		});
 
 		it("closes when the video viewer asks to", async () => {

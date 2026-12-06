@@ -42,11 +42,9 @@ export const useImageBox = ({
 
 	const isReady = selectIsReady(store.state);
 
-	// Focused for the keys of the viewer, like Escape to close it. The viewer
-	// replaces the toolbar of the loading media, so the focus of its close
-	// button would fall back to the page, whose keys the viewer doesn't get.
-	// Once shown, as a box hidden by `display` can't be focused. Without the
-	// scroll, as the box can be larger than the container.
+	// Focused for the keys of the viewer, like Escape to close it. Once shown,
+	// as a box hidden by `display` can't be focused. Without the scroll, as the
+	// box can be larger than the container.
 	useLayoutEffect(() => {
 		if (isReady) boxRef.current?.focus({ preventScroll: true });
 	}, [isReady]);

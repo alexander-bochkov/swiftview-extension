@@ -40,14 +40,14 @@ describe("Icon", () => {
 	});
 
 	it("hides the icon from assistive technologies", () => {
-		const svg = renderIcon(<Icon name="x-mark" />);
+		const svg = renderIcon(<Icon name="grip" />);
 
 		expect(svg?.getAttribute("aria-hidden")).toBe("true");
 	});
 
 	it("passes native attributes to the svg", () => {
 		const svg = renderIcon(
-			<Icon className="custom" height={24} name="x-mark" width={24} />,
+			<Icon className="custom" height={24} name="grip" width={24} />,
 		);
 
 		expect(svg?.getAttribute("class")).toBe("custom");
@@ -57,7 +57,7 @@ describe("Icon", () => {
 
 	it("forwards the ref to the svg", () => {
 		const ref = createRef<SVGSVGElement>();
-		const svg = renderIcon(<Icon name="x-mark" ref={ref} />);
+		const svg = renderIcon(<Icon name="grip" ref={ref} />);
 
 		expect(ref.current).toBe(svg);
 	});
