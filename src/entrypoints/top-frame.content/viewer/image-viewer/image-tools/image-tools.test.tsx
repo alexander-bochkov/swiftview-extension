@@ -37,8 +37,8 @@ describe("ImageTools", () => {
 		expect(
 			screen.getAllByRole("button").map((button) => button.textContent),
 		).toEqual([
-			"rotate-right",
-			"rotate-left",
+			"rotate-clockwise",
+			"rotate-counterclockwise",
 			"flip-horizontal",
 			"flip-vertical",
 			"100%",
@@ -46,8 +46,8 @@ describe("ImageTools", () => {
 	});
 
 	it.each([
-		["rotate-right", "Rotate right"],
-		["rotate-left", "Rotate left"],
+		["rotate-clockwise", "Rotate right"],
+		["rotate-counterclockwise", "Rotate left"],
 		["flip-horizontal", "Flip horizontally"],
 		["flip-vertical", "Flip vertically"],
 		["100%", "Fit or 100%"],
@@ -58,8 +58,8 @@ describe("ImageTools", () => {
 	});
 
 	it.each([
-		["rotate-right", "right"],
-		["rotate-left", "left"],
+		["rotate-clockwise", "right"],
+		["rotate-counterclockwise", "left"],
 	])("rotates on the %s button", async (name, direction) => {
 		await clickButton(name);
 

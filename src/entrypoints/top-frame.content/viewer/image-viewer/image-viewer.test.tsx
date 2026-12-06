@@ -151,8 +151,8 @@ describe("ImageViewer", () => {
 
 			expect(getToolNames()).toEqual([
 				"x-mark",
-				"rotate-right",
-				"rotate-left",
+				"rotate-clockwise",
+				"rotate-counterclockwise",
 				"flip-horizontal",
 				"flip-vertical",
 				"50%",
@@ -195,7 +195,7 @@ describe("ImageViewer", () => {
 		it("rotates the image and fits it by its rotated size", async () => {
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-right");
+			await clickButton("rotate-clockwise");
 
 			// Turned a quarter, the image is 200x400 on screen and fits at 25%.
 			expect(getTransform(box)).toEqual({
@@ -213,7 +213,7 @@ describe("ImageViewer", () => {
 			const { box, image } = renderReadyViewer();
 
 			await userEvent.setup().click(image);
-			await clickButton("rotate-right");
+			await clickButton("rotate-clockwise");
 
 			expect(getTransform(box)).toEqual({
 				rotation: 0,
@@ -237,7 +237,7 @@ describe("ImageViewer", () => {
 			]);
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-right");
+			await clickButton("rotate-clockwise");
 			await clickButton("flip-horizontal");
 
 			expect(getTransform(box).scale).toEqual([0.25, 0.25]);
@@ -257,7 +257,7 @@ describe("ImageViewer", () => {
 
 			await clickButton("flip-horizontal");
 			await clickButton("flip-vertical");
-			await clickButton("rotate-right");
+			await clickButton("rotate-clockwise");
 
 			expect(getTransform(box)).toMatchObject({
 				rotation: 0,
@@ -289,7 +289,7 @@ describe("ImageViewer", () => {
 			const { box, image } = renderReadyViewer();
 
 			await userEvent.setup().click(image);
-			await clickButton("rotate-right");
+			await clickButton("rotate-clockwise");
 			await clickButton("flip-horizontal");
 
 			expect(getTransform(box)).toMatchObject({
@@ -382,7 +382,7 @@ describe("ImageViewer", () => {
 		it("rotates the image left", async () => {
 			const { box } = renderReadyViewer();
 
-			await clickButton("rotate-left");
+			await clickButton("rotate-counterclockwise");
 
 			expect(getTransform(box).rotation).toBe(-90);
 		});
