@@ -29,12 +29,13 @@ A manually installed copy doesn't update on its own. To update it, replace the c
 ## How to use
 
 - **Open:** right-click an image or a video and choose "Open with SwiftView".
+- **Toolbar:** right-click anywhere in the viewer. Right-click again for the browser's menu.
 - **Zoom:** scroll the mouse wheel. The image zooms toward the pointer.
-- **Fit or 100%:** click the image, or the zoom percentage.
+- **Fit or 100%:** click the image, or the zoom percentage in the toolbar.
 - **Pan:** drag the image.
-- **Rotate and flip:** the buttons on the right.
-- **Close:** press Esc, click the close button, or click outside the image or video.
-- **Options:** open the Extensions menu (the puzzle icon in the toolbar), click ⋮ next to SwiftView and choose "Options".
+- **Rotate and flip:** the buttons in the toolbar.
+- **Close:** press Esc, click Exit in the toolbar, or click outside the image or video.
+- **Options:** open the Extensions menu (the puzzle icon in Chrome's toolbar), click ⋮ next to SwiftView and choose "Options".
 
 ## Larger versions
 
