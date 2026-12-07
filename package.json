@@ -5,11 +5,11 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"build:chrome": "tsc && wxt build --browser chrome",
-		"dev:chrome": "wxt --browser chrome",
+		"build": "tsc && wxt build --browser chrome",
+		"dev": "wxt --browser chrome",
 		"prepare": "husky && wxt prepare",
 		"test": "vitest run",
-		"zip:chrome": "wxt zip --browser chrome"
+		"zip": "wxt zip --browser chrome"
 	},
 	"dependencies": {
 		"@webext-core/messaging": "4.0.2",
