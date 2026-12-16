@@ -2,5 +2,6 @@
 	"biome.suggestInstallingGlobally": false,
 	"editor.codeActionsOnSave": { "source.fixAll.biome": "explicit" },
 	"editor.defaultFormatter": "biomejs.biome",
-	"editor.rulers": [80]
+	"editor.rulers": [80],
+	"json.schemaDownload.trustedDomains": { "https://biomejs.dev/": true }
 }
