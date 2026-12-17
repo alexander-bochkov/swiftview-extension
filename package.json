@@ -7,6 +7,7 @@
 	"scripts": {
 		"build": "tsc && wxt build --browser chrome",
 		"dev": "wxt --browser chrome",
+		"lint": "biome check",
 		"prepare": "husky && wxt prepare",
 		"test": "vitest run",
 		"zip": "wxt zip --browser chrome"
