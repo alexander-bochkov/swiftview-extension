@@ -10,6 +10,7 @@
 		"lint": "biome check",
 		"prepare": "husky && wxt prepare",
 		"test": "vitest run",
+		"type-check": "tsc",
 		"zip": "wxt zip --browser chrome"
 	},
 	"dependencies": {
