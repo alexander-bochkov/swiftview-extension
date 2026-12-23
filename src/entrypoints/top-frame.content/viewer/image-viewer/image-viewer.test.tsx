@@ -158,6 +158,12 @@ describe("ImageViewer", () => {
 			expect(box.style.display).toBe("none");
 		});
 
+		it("doesn't show the zoom indicator", () => {
+			renderViewer();
+
+			expect(screen.queryByText("100%")).toBeNull();
+		});
+
 		// A box hidden by `display` can't be focused in a browser.
 		it("doesn't focus the hidden image", () => {
 			const { box } = renderViewer();
@@ -190,6 +196,15 @@ describe("ImageViewer", () => {
 			renderReadyViewer();
 
 			expect(await getZoom()).toBe("50%");
+		});
+
+		// The toolbar is closed, so the text is of the indicator.
+		it("shows the zoom indicator with the current zoom", async () => {
+			renderReadyViewer();
+			expect(screen.getByText("50%")).toBeDefined();
+
+			await clickButton("Zoom 50%. Fit or 100%");
+			expect(screen.getByText("100%")).toBeDefined();
 		});
 
 		it("focuses the image for the keys of the viewer", () => {

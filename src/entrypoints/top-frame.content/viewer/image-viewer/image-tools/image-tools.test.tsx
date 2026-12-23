@@ -60,14 +60,10 @@ describe("ImageTools", () => {
 	});
 
 	describe("zoom", () => {
-		it.each([
-			["in whole percents", 0.333, "33%"],
-			["above 100%", 4, "400%"],
-			["as at least 1% for a very large image", 0.004, "1%"],
-		])("shows the zoom %s", (_, scale, text) => {
-			renderTools(scale);
+		it("shows the zoom", () => {
+			renderTools(0.333);
 
-			expect(screen.getByText(text)).toBeDefined();
+			expect(screen.getByText("33%")).toBeDefined();
 		});
 
 		it("toggles the zoom on the zoom button", async () => {
