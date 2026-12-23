@@ -9,6 +9,7 @@ import {
 } from "./hooks";
 import { ImageTools } from "./image-tools";
 import styles from "./image-viewer.module.css";
+import { ZoomIndicator } from "./zoom-indicator";
 
 type ImageViewerProps = {
 	containerRef: RefObject<Nullable<HTMLElement>>;
@@ -64,6 +65,7 @@ export const ImageViewer = ({
 				)}
 			</FloatingToolbar>
 			<ExternalElement {...boxProps} className={styles.box} element={image} />
+			{isReady && <ZoomIndicator scale={scale} />}
 		</>
 	);
 };
