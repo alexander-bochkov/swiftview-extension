@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ContentScriptContext } from "wxt/utils/content-script-context";
 import { MEDIA_TYPE } from "@/shared/constants";
 import { PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { MediaCandidate } from "@/shared/types";
-import contentScript from "./index";
+import { main } from "./main";
 
 const mocks = vi.hoisted(() => ({
 	collectMediaCandidates: vi.fn<() => MediaCandidate[]>(() => []),
@@ -54,12 +53,9 @@ const prepareViewerData = () => send("PREPARE_VIEWER_DATA", PHOTO_URL);
 
 const pauseMedia = () => send("PAUSE_MEDIA");
 
-// The script doesn't use its context.
-const ctx = undefined as unknown as ContentScriptContext;
-
 // The listener is registered again for every test.
 beforeEach(() => {
-	contentScript.main(ctx);
+	main();
 });
 
 afterEach(() => {

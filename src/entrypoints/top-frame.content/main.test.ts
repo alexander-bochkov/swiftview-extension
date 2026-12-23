@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContentScriptContext } from "wxt/utils/content-script-context";
 import { CLIP, PHOTO } from "@/shared/test-fixtures";
-import contentScript from "./index";
+import { main } from "./main";
 
 const mocks = vi.hoisted(() => ({
 	alert: vi.fn(),
@@ -39,7 +39,7 @@ const ctx = {} as ContentScriptContext;
 
 // The listener is registered again for every test.
 beforeEach(() => {
-	contentScript.main(ctx);
+	main(ctx);
 });
 
 afterEach(() => {
