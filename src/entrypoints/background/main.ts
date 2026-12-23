@@ -1,0 +1,62 @@
+import { MEDIA_TYPE } from "@/shared/constants";
+import { MENU_ITEM_ID } from "./constants";
+import { isMediaType } from "./is-media-type";
+import { offerReload } from "./offer-reload";
+import { openExtensionSettings } from "./open-extension-settings";
+import { openViewer } from "./open-viewer";
+import { pauseMedia } from "./pause-media";
+import { prepareViewerData } from "./prepare-viewer-data";
+import { shouldAskForFileAccess } from "./should-ask-for-file-access";
+import { syncMenuWithActiveTab } from "./sync-menu-with-active-tab";
+
+export const main = (): void => {
+	browser.runtime.onInstalled.addListener(async () => {
+		await browser.contextMenus.removeAll();
+
+		browser.contextMenus.create(
+			{
+				contexts: [MEDIA_TYPE.IMAGE, MEDIA_TYPE.VIDEO],
+				id: MENU_ITEM_ID,
+				title: i18n.t("context_menu.open_with_swiftview"),
+			},
+			syncMenuWithActiveTab,
+		);
+	});
+
+	browser.contextMenus.onClicked.addListener(
+		async ({ frameId = 0, mediaType, menuItemId, srcUrl }, tab) => {
+			if (
+				menuItemId !== MENU_ITEM_ID ||
+				!srcUrl ||
+				!tab?.id ||
+				!isMediaType(mediaType)
+			) {
+				return;
+			}
+
+			if (await shouldAskForFileAccess(tab.url)) {
+				await openExtensionSettings();
+				return;
+			}
+
+			const viewerData = await prepareViewerData(tab.id, frameId, {
+				type: mediaType,
+				url: srcUrl,
+			});
+			const result = await openViewer(tab.id, viewerData);
+
+			if (result === "opened") await pauseMedia(tab.id, frameId);
+			if (result === "unreachable") await offerReload(tab.id);
+		},
+	);
+
+	browser.tabs.onActivated.addListener(syncMenuWithActiveTab);
+
+	browser.tabs.onUpdated.addListener((_, { status }, { active }) => {
+		if (status && active) syncMenuWithActiveTab();
+	});
+
+	browser.windows.onFocusChanged.addListener((windowId) => {
+		if (windowId !== browser.windows.WINDOW_ID_NONE) syncMenuWithActiveTab();
+	});
+};

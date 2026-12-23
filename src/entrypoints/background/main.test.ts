@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MEDIA_TYPE } from "@/shared/constants";
 import { CLIP, CLIP_URL, PHOTO, PHOTO_URL } from "@/shared/test-fixtures";
 import type { ViewerData } from "@/shared/types";
-import background from "./index";
+import { main } from "./main";
 import type { OpenResult } from "./open-viewer";
 
 type ClickedListener = (
@@ -98,7 +98,7 @@ const onUpdated = (
 // The listeners are registered again for every test, on a fresh fake browser.
 beforeEach(() => {
 	fakeBrowser.reset();
-	background.main();
+	main();
 });
 
 describe("on install", () => {
